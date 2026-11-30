@@ -15,6 +15,9 @@ reports/
 # 数字分身后端与私人资料（含 API key 配置，不发布到线上仓库）
 deploy/
 
+# 反馈管理后台（仅本地保留，2026-12-01 已从公网下线，防止 git add -A 误加回）
+admin.html
+
 # 开发工具配置
 opencode.jsonc
 
