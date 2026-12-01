@@ -1,5 +1,6 @@
 # Test-only dependencies for motor-cog-probe (CI).
 # Analysis pipeline dependencies live in analysis/requirements.txt.
 # Frontend logic tests (embedded JS engine) and JS syntax parsing
-py-mini-racer>=0.12
+# Note: latest upstream release is 0.6.0 (py2.py3 abi wheels, works on 3.8+)
+py-mini-racer>=0.6
 esprima>=4.0
