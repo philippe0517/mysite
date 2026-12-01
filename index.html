@@ -3,13 +3,13 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="于哲的个人主页 — 天津大学香港理工大学深圳未来技术学院智能医学工程专业大一学生，乒乓球爱好者，提供可对话的 AI 数字分身">
+  <meta name="description" content="于哲的个人主页 — 天津大学香港理工大学深圳未来技术学院智能医学工程专业大一学生：认知—运动量化实验、生理信号与医学影像实验室、EEG 频带分析、3D 乒乓球游戏，以及可对话的 AI 数字分身">
   <title>于哲 | 个人主页</title>
   <meta name="theme-color" content="#070D1A">
   <!-- 社交分享卡片：链接发到微信/QQ 时显示标题 + 摘要 + 配图（服务课堂同伴互测） -->
   <meta property="og:type" content="website">
   <meta property="og:title" content="于哲 | 个人主页">
-  <meta property="og:description" content="智能医学工程大一学生的个人主页：3D 乒乓球游戏、学习工具与网页设计，还有接入 DeepSeek 的 AI 数字分身。欢迎参观，也欢迎用右下角按钮给我提反馈！">
+  <meta property="og:description" content="智能医学工程大一学生的个人主页：认知—运动量化实验、生物信号与医学影像实验室、EEG 频带分析、3D 乒乓球游戏，还有接入 DeepSeek 的 AI 数字分身。欢迎参观，也欢迎用右下角按钮给我提反馈！">
   <meta property="og:url" content="https://philippe0517.github.io/mysite/">
   <meta property="og:image" content="https://philippe0517.github.io/mysite/icon-512.png">
   <meta name="twitter:card" content="summary">
@@ -3058,6 +3058,69 @@
       height: 20px;
     }
 
+    /* ===== 智能医学工程项目横幅（青绿生命信号主题） ===== */
+    .project-banner .game-banner__inner {
+      border-color: rgba(94, 242, 201, 0.42);
+      background:
+        radial-gradient(340px circle at 88% 10%, rgba(94, 242, 201, 0.16) 0%, transparent 62%),
+        linear-gradient(135deg, rgba(12, 56, 56, 0.66) 0%, rgba(16, 72, 78, 0.58) 45%, rgba(26, 100, 110, 0.52) 100%);
+      animation: projGlow 3.6s ease-in-out infinite;
+    }
+
+    @keyframes projGlow {
+      0%, 100% { box-shadow: 0 8px 40px rgba(2, 8, 20, 0.5), 0 0 18px rgba(94, 242, 201, 0.16); }
+      50% { box-shadow: 0 8px 44px rgba(2, 8, 20, 0.55), 0 0 44px rgba(94, 242, 201, 0.38); }
+    }
+
+    .project-banner .game-banner__eyebrow { color: #9af2dd; }
+
+    .project-banner .game-banner__btn {
+      color: #0c3a33;
+      background-color: #e9fff9;
+    }
+
+    .project-banner__ecg {
+      display: block;
+      width: 100%;
+      max-width: 300px;
+      height: 32px;
+      margin-top: 16px;
+      opacity: 0.85;
+    }
+
+    .project-banner__links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 16px;
+    }
+
+    .project-banner__links a {
+      padding: 6px 13px;
+      border: 1px solid rgba(94, 242, 201, 0.32);
+      border-radius: 999px;
+      color: #c9fff1;
+      font-size: 12px;
+      text-decoration: none;
+      background: rgba(6, 20, 20, 0.45);
+    }
+
+    .project-banner__links a:hover { border-color: rgba(94, 242, 201, 0.75); }
+
+    /* 新项目封面配色变体 */
+    .work-card__cover--neuro {
+      background: linear-gradient(135deg, rgba(94, 242, 201, 0.3) 0%, rgba(64, 133, 200, 0.46) 100%);
+    }
+    .work-card__cover--bio {
+      background: linear-gradient(135deg, rgba(94, 242, 201, 0.34) 0%, rgba(41, 150, 120, 0.5) 100%);
+    }
+    .work-card__cover--med {
+      background: linear-gradient(135deg, rgba(155, 140, 255, 0.32) 0%, rgba(61, 130, 200, 0.48) 100%);
+    }
+    .work-card__cover--eeg {
+      background: linear-gradient(135deg, rgba(242, 198, 109, 0.3) 0%, rgba(52, 170, 150, 0.46) 100%);
+    }
+
     /* ===== 响应式 ===== */
     @media (max-width: 900px) {
       .hero__inner {
@@ -3436,26 +3499,29 @@
       width: 48px;
       height: 48px;
       border-radius: 50%;
-      background: linear-gradient(135deg, var(--color-primary), var(--color-primary-dark));
-      color: var(--color-white);
-      border: none;
+      background-color: rgba(14, 24, 48, 0.8);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      color: var(--color-primary);
+      border: 1px solid rgba(255, 255, 255, 0.5);
       cursor: pointer;
-      box-shadow: 0 4px 20px rgba(126, 182, 217, 0.4);
       display: flex;
       align-items: center;
       justify-content: center;
-      z-index: 999;
+      box-shadow: var(--shadow-md);
       transition: var(--transition);
+      z-index: 999;
     }
 
     .feedback-fab:hover {
-      transform: translateY(-3px) scale(1.05);
-      box-shadow: 0 6px 28px rgba(126, 182, 217, 0.5);
+      background-color: rgba(18, 30, 58, 0.94);
+      transform: translateY(-3px);
+      box-shadow: var(--shadow-lg);
     }
 
     .feedback-fab svg {
-      width: 22px;
-      height: 22px;
+      width: 24px;
+      height: 24px;
     }
 
     .feedback-fab__tooltip {
@@ -3961,6 +4027,7 @@
       <a class="brand" href="#top">于哲.</a>
       <nav class="site-nav" id="siteNav" aria-label="主导航">
         <a class="site-nav__link active" href="#top">首页</a>
+        <a class="site-nav__link" href="#projects">🧬 医学项目</a>
         <a class="site-nav__link site-nav__link--game" href="#game">🎮 游戏</a>
         <a class="site-nav__link" href="#about">关于我</a>
         <a class="site-nav__link" href="#works">项目与作品</a>
@@ -4037,6 +4104,41 @@
 
     </section>
 
+    <!-- ===== 智能医学工程项目入口横幅（位于乒乓球游戏横幅之上） ===== -->
+    <section class="game-banner project-banner" id="projects" aria-label="智能医学工程项目入口">
+      <div class="container">
+        <div class="game-banner__inner reveal">
+          <div class="game-banner__text">
+            <span class="game-banner__eyebrow">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="16" height="16" aria-hidden="true">
+                <circle cx="12" cy="12" r="9"></circle>
+                <circle cx="12" cy="12" r="2.4"></circle>
+                <path d="M12 3v5M12 16v5M3 12h5M16 12h5"></path>
+              </svg>
+              PROJECT LAB · 智能医学工程 · 可以玩的研究原型
+            </span>
+            <h2 class="game-banner__title">认知—运动量化：智能医学工程实验室</h2>
+            <p class="game-banner__desc">8 项认知—运动任务的浏览器实验，配合生理信号、医学影像与脑电分析工具：用毫秒级行为数据与信号处理，把「疲劳」和「注意状态」变成可量化的指标。纯前端离线运行，数据全部留在你自己的浏览器。</p>
+            <svg class="project-banner__ecg" viewBox="0 0 320 32" preserveAspectRatio="none" aria-hidden="true">
+              <path d="M0 16 L24 16 L30 12 L36 20 L42 16 L60 16 L66 14 L72 18 L96 18 L102 10 L108 24 L114 8 L120 22 L126 16 L150 16 L156 12 L162 20 L186 20 L192 14 L198 18 L222 18 L228 16 L246 16 L252 10 L258 22 L264 16 L284 16 L290 14 L296 18 L320 16" fill="none" stroke="rgba(163,255,235,0.8)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+            </svg>
+            <div class="project-banner__links">
+              <a href="bio-signal-lab.html">♥ 生物信号实验室</a>
+              <a href="med-image-lab.html">◫ 医学影像实验室</a>
+              <a href="eeg-band-lab.html">〜 EEG 频带分析</a>
+            </div>
+          </div>
+          <a class="game-banner__btn" href="motor-cog-probe/index.html">
+            进入项目
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="5" y1="12" x2="19" y2="12"></line>
+              <polyline points="12 5 19 12 12 19"></polyline>
+            </svg>
+          </a>
+        </div>
+      </div>
+    </section>
+
     <!-- ===== 3D 乒乓球游戏入口横幅 ===== -->
     <section class="game-banner" id="game" aria-label="3D 乒乓球游戏入口">
       <div class="container">
@@ -4084,11 +4186,11 @@
             <p class="about-card__text">天津大学香港理工大学深圳未来技术学院智能医学工程专业大一学生。目前正在适应大学生活的节奏，对前沿科技充满好奇，喜欢把想法一步步变成真实的作品，在实践中学习和成长。</p>
             <div class="about-card__stats">
               <div class="about-card__stat">
-                <div class="about-card__stat-number">2</div>
+                <div class="about-card__stat-number">6</div>
                 <div class="about-card__stat-label">已发布作品</div>
               </div>
               <div class="about-card__stat">
-                <div class="about-card__stat-number">4</div>
+                <div class="about-card__stat-number">5</div>
                 <div class="about-card__stat-label">版本迭代</div>
               </div>
               <div class="about-card__stat">
@@ -4151,9 +4253,128 @@
         <div class="section__header reveal">
           <span class="section__eyebrow">SELECTED WORKS</span>
           <h2 class="section__title" data-number="02">项目与作品</h2>
-          <p class="section__subtitle">两个真实作品：这一版主页，和一款能玩的 3D 游戏</p>
+          <p class="section__subtitle">从认知量化到生理信号、医学影像与脑电分析——六个真实作品，一个智能医学工程学生的实验场</p>
         </div>
         <div class="works__grid">
+          <article class="work-card reveal reveal-delay-1" data-category="completed">
+            <div class="work-card__cover work-card__cover--neuro">
+              <svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" style="width:64px;height:64px;">
+                <circle cx="32" cy="32" r="21" opacity="0.55"/>
+                <circle cx="32" cy="32" r="8"/>
+                <circle cx="32" cy="32" r="2.4" fill="currentColor"/>
+                <path d="M32 11v13M32 40v13M11 32h13M40 32h13"/>
+                <circle cx="32" cy="11" r="2.2" fill="currentColor"/>
+                <circle cx="32" cy="53" r="2.2" fill="currentColor"/>
+                <circle cx="11" cy="32" r="2.2" fill="currentColor"/>
+                <circle cx="53" cy="32" r="2.2" fill="currentColor"/>
+              </svg>
+            </div>
+            <div class="work-card__body">
+              <h3 class="work-card__title">认知—运动行为量化平台</h3>
+              <p class="work-card__desc">8 项认知—运动任务的浏览器实验：从简单反应时、抑制控制到 Fitts 指向、追踪、Stroop 与 2-back。21 项行为特征 + 机器学习疲劳分组，LOO AUC 0.889、置换检验 p=0.005，零外部依赖离线运行。</p>
+              <div class="work-card__footer">
+                <div class="work-card__tags">
+                  <span class="work-card__tag">行为数字表型</span>
+                  <span class="work-card__tag work-card__tag--tech">Vanilla JS</span>
+                  <span class="work-card__tag work-card__tag--tech">Python</span>
+                  <span class="work-card__tag work-card__tag--tech">机器学习</span>
+                </div>
+                <a class="work-card__link" href="motor-cog-probe/index.html">
+                  进入项目
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
+                    <polyline points="15 3 21 3 21 9"></polyline>
+                    <line x1="10" y1="14" x2="21" y2="3"></line>
+                  </svg>
+                </a>
+              </div>
+            </div>
+          </article>
+          <article class="work-card reveal reveal-delay-2" data-category="completed">
+            <div class="work-card__cover work-card__cover--bio">
+              <svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="width:64px;height:64px;">
+                <path d="M12 34 L20 34 L24 26 L28 42 L32 20 L36 40 L40 30 L44 34 L52 34"/>
+                <path d="M32 54 C20 46 12 38 12 29 A11 11 0 0 1 32 22 A11 11 0 0 1 52 29 C52 38 44 46 32 54 Z" opacity="0.5"/>
+              </svg>
+            </div>
+            <div class="work-card__body">
+              <h3 class="work-card__title">生物信号实验室</h3>
+              <p class="work-card__desc">实时合成心电（ECG）与脉搏波（PPG），演示 R 峰检测、RR 间期与心率变异性（SDNN）计算。可调心率与噪声，观察可穿戴健康监测的信号链如何从波形变成指标。</p>
+              <div class="work-card__footer">
+                <div class="work-card__tags">
+                  <span class="work-card__tag">生理信号</span>
+                  <span class="work-card__tag work-card__tag--tech">Canvas</span>
+                  <span class="work-card__tag work-card__tag--tech">HRV 算法</span>
+                </div>
+                <a class="work-card__link" href="bio-signal-lab.html">
+                  打开实验室
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
+                    <polyline points="15 3 21 3 21 9"></polyline>
+                    <line x1="10" y1="14" x2="21" y2="3"></line>
+                  </svg>
+                </a>
+              </div>
+            </div>
+          </article>
+          <article class="work-card reveal reveal-delay-3" data-category="completed">
+            <div class="work-card__cover work-card__cover--med">
+              <svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="width:64px;height:64px;">
+                <rect x="12" y="12" width="40" height="40" rx="6" opacity="0.6"/>
+                <path d="M32 12v40M12 32h40" opacity="0.35"/>
+                <circle cx="32" cy="32" r="11"/>
+                <circle cx="32" cy="32" r="3" fill="currentColor"/>
+                <path d="M40 40 L48 48"/>
+              </svg>
+            </div>
+            <div class="work-card__body">
+              <h3 class="work-card__title">医学影像处理实验室</h3>
+              <p class="work-card__desc">对合成胸部 X 光样影像做实时处理：高斯模糊、锐化、Sobel 边缘检测、阈值分割与伪彩增强，可上传本地图片对比。演示医学影像预处理的基础算法链。</p>
+              <div class="work-card__footer">
+                <div class="work-card__tags">
+                  <span class="work-card__tag">医学影像</span>
+                  <span class="work-card__tag work-card__tag--tech">卷积滤波</span>
+                  <span class="work-card__tag work-card__tag--tech">Canvas</span>
+                </div>
+                <a class="work-card__link" href="med-image-lab.html">
+                  打开实验室
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
+                    <polyline points="15 3 21 3 21 9"></polyline>
+                    <line x1="10" y1="14" x2="21" y2="3"></line>
+                  </svg>
+                </a>
+              </div>
+            </div>
+          </article>
+          <article class="work-card reveal reveal-delay-4" data-category="completed">
+            <div class="work-card__cover work-card__cover--eeg">
+              <svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="width:64px;height:64px;">
+                <path d="M8 26 L14 26 L18 14 L22 38 L26 20 L30 34 L34 18 L38 36 L42 24 L46 30 L50 26 L56 26"/>
+                <path d="M8 42 Q20 36 32 42 T56 42" opacity="0.45"/>
+                <path d="M8 50 Q20 44 32 50 T56 50" opacity="0.25"/>
+              </svg>
+            </div>
+            <div class="work-card__body">
+              <h3 class="work-card__title">EEG 频带分析仪</h3>
+              <p class="work-card__desc">五通道脑电的实时频带分析：δ、θ、α、β、γ 能量估计与 α/β 放松指数，四组脑状态预设（专注/放松/浅睡/深睡）。面向脑机接口方向的基础视角。</p>
+              <div class="work-card__footer">
+                <div class="work-card__tags">
+                  <span class="work-card__tag">脑机接口</span>
+                  <span class="work-card__tag work-card__tag--tech">EEG</span>
+                  <span class="work-card__tag work-card__tag--tech">Goertzel</span>
+                </div>
+                <a class="work-card__link" href="eeg-band-lab.html">
+                  打开分析仪
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
+                    <polyline points="15 3 21 3 21 9"></polyline>
+                    <line x1="10" y1="14" x2="21" y2="3"></line>
+                  </svg>
+                </a>
+              </div>
+            </div>
+          </article>
           <article class="work-card reveal reveal-delay-1" data-category="completed">
             <div class="work-card__cover">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
@@ -4375,6 +4596,8 @@
       <div class="footer-marquee__track">
         <span class="footer-marquee__item">智能医学工程</span>
         <span class="footer-marquee__item">脑机接口</span>
+        <span class="footer-marquee__item">生理信号</span>
+        <span class="footer-marquee__item">医学影像</span>
         <span class="footer-marquee__item">乒乓球</span>
         <span class="footer-marquee__item">HTML / CSS / JS</span>
         <span class="footer-marquee__item">天津 → 深圳</span>
@@ -4382,6 +4605,8 @@
         <span class="footer-marquee__item">持续创造</span>
         <span class="footer-marquee__item">智能医学工程</span>
         <span class="footer-marquee__item">脑机接口</span>
+        <span class="footer-marquee__item">生理信号</span>
+        <span class="footer-marquee__item">医学影像</span>
         <span class="footer-marquee__item">乒乓球</span>
         <span class="footer-marquee__item">HTML / CSS / JS</span>
         <span class="footer-marquee__item">天津 → 深圳</span>

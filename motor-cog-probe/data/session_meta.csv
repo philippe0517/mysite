@@ -1,0 +1,25 @@
+subject_id,session_id,started_at,screen_w,screen_h,dpr,refresh_hz,input_device,browser,kss,sleep_hours,caffeine_mg,data_version,data_source
+SYN-001,S-SYN-001-fatigue,2026-01-05T09:47:00+08:00,1920,1080,1,60,mouse,Chromium 内核,8,6.1,80,1.5,synthetic
+SYN-002,S-SYN-002-normal,2026-01-05T10:34:00+08:00,1920,1080,1,60,mouse,Chromium 内核,5,7.6,120,1.5,synthetic
+SYN-003,S-SYN-003-fatigue,2026-01-05T11:21:00+08:00,1920,1080,1,60,mouse,Chromium 内核,8,5.2,0,1.5,synthetic
+SYN-004,S-SYN-004-normal,2026-01-05T12:08:00+08:00,1920,1080,1,60,mouse,Chromium 内核,4,7.6,0,1.5,synthetic
+SYN-005,S-SYN-005-normal,2026-01-05T12:55:00+08:00,1920,1080,1,60,mouse,Chromium 内核,3,7.0,0,1.5,synthetic
+SYN-006,S-SYN-006-normal,2026-01-05T13:42:00+08:00,1920,1080,1,60,mouse,Chromium 内核,4,7.5,40,1.5,synthetic
+SYN-007,S-SYN-007-normal,2026-01-05T14:29:00+08:00,1920,1080,1,60,mouse,Chromium 内核,5,7.3,120,1.5,synthetic
+SYN-008,S-SYN-008-normal,2026-01-05T15:16:00+08:00,1920,1080,1,60,mouse,Chromium 内核,5,7.9,80,1.5,synthetic
+SYN-009,S-SYN-009-fatigue,2026-01-05T16:03:00+08:00,1920,1080,1,60,mouse,Chromium 内核,9,5.0,40,1.5,synthetic
+SYN-010,S-SYN-010-fatigue,2026-01-05T16:50:00+08:00,1920,1080,1,60,mouse,Chromium 内核,9,5.5,80,1.5,synthetic
+SYN-011,S-SYN-011-normal,2026-01-05T17:37:00+08:00,1920,1080,1,60,mouse,Chromium 内核,2,7.1,120,1.5,synthetic
+SYN-012,S-SYN-012-fatigue,2026-01-05T18:24:00+08:00,1920,1080,1,60,mouse,Chromium 内核,7,5.1,80,1.5,synthetic
+SYN-013,S-SYN-013-fatigue,2026-01-05T19:11:00+08:00,1920,1080,1,60,mouse,Chromium 内核,7,6.0,40,1.5,synthetic
+SYN-014,S-SYN-014-fatigue,2026-01-05T19:58:00+08:00,1920,1080,1,60,mouse,Chromium 内核,7,5.8,40,1.5,synthetic
+SYN-015,S-SYN-015-normal,2026-01-05T20:45:00+08:00,1920,1080,1,60,mouse,Chromium 内核,2,7.3,80,1.5,synthetic
+SYN-016,S-SYN-016-normal,2026-01-05T21:32:00+08:00,1920,1080,1,60,mouse,Chromium 内核,4,7.7,120,1.5,synthetic
+SYN-017,S-SYN-017-fatigue,2026-01-05T22:19:00+08:00,1920,1080,1,60,mouse,Chromium 内核,9,6.3,40,1.5,synthetic
+SYN-018,S-SYN-018-fatigue,2026-01-05T23:06:00+08:00,1920,1080,1,60,mouse,Chromium 内核,7,6.2,40,1.5,synthetic
+SYN-019,S-SYN-019-fatigue,2026-01-05T23:53:00+08:00,1920,1080,1,60,mouse,Chromium 内核,8,5.3,0,1.5,synthetic
+SYN-020,S-SYN-020-fatigue,2026-01-06T00:40:00+08:00,1920,1080,1,60,mouse,Chromium 内核,9,5.8,0,1.5,synthetic
+SYN-021,S-SYN-021-normal,2026-01-06T01:27:00+08:00,1920,1080,1,60,mouse,Chromium 内核,2,8.3,80,1.5,synthetic
+SYN-022,S-SYN-022-normal,2026-01-06T02:14:00+08:00,1920,1080,1,60,mouse,Chromium 内核,4,8.3,0,1.5,synthetic
+SYN-023,S-SYN-023-normal,2026-01-06T03:01:00+08:00,1920,1080,1,60,mouse,Chromium 内核,5,8.0,40,1.5,synthetic
+SYN-024,S-SYN-024-fatigue,2026-01-06T03:48:00+08:00,1920,1080,1,60,mouse,Chromium 内核,7,5.2,120,1.5,synthetic

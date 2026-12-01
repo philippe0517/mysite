@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#04070d">
+  <meta name="referrer" content="no-referrer">
+  <title>Neuro-Cognition Lab · 认知—运动行为量化平台</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #04070d;
+      --bg-2: #070d17;
+      --panel: rgba(8, 16, 28, 0.86);
+      --line: rgba(110, 190, 255, 0.16);
+      --line-strong: rgba(120, 205, 255, 0.34);
+      --text: #e8f3fb;
+      --muted: #93a9bd;
+      --quiet: #5f7488;
+      --ice: #6fc3ff;
+      --mint: #5ef2c9;
+      --amber: #f2c66d;
+      --mono: "Cascadia Code", "Consolas", "SFMono-Regular", ui-monospace, monospace;
+    }
+
+    * { box-sizing: border-box; }
+    html, body { margin: 0; min-height: 100%; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, "Segoe UI", "Microsoft YaHei", sans-serif;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+      background-image:
+        radial-gradient(1100px 600px at 78% -8%, rgba(94, 242, 201, 0.07), transparent 60%),
+        radial-gradient(900px 520px at 8% 4%, rgba(111, 195, 255, 0.08), transparent 62%),
+        linear-gradient(rgba(110, 190, 255, 0.045) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(110, 190, 255, 0.045) 1px, transparent 1px);
+      background-size: auto, auto, 48px 48px, 48px 48px;
+      background-attachment: fixed;
+    }
+
+    ::selection { background: rgba(94, 242, 201, 0.3); }
+
+    .wrap {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: calc(28px + env(safe-area-inset-top)) calc(24px + env(safe-area-inset-right)) calc(40px + env(safe-area-inset-bottom)) calc(24px + env(safe-area-inset-left));
+    }
+
+    /* ===== 顶部 HUD ===== */
+    .hud {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px 22px;
+      padding: 10px 16px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: rgba(5, 10, 18, 0.82);
+      font-family: var(--mono);
+      font-size: 11.5px;
+      letter-spacing: 0.06em;
+      color: var(--quiet);
+    }
+    .hud span { display: inline-flex; align-items: center; gap: 7px; white-space: nowrap; }
+    .hud .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--mint); box-shadow: 0 0 8px var(--mint); }
+    .hud .ok { color: var(--mint); }
+    .hud .spacer { flex: 1; }
+
+    /* ===== HERO ===== */
+    .hero {
+      display: grid;
+      grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.95fr);
+      gap: 28px;
+      align-items: stretch;
+      margin: 26px 0 30px;
+    }
+
+    .hero__main {
+      position: relative;
+      padding: 34px 36px 30px;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      background:
+        linear-gradient(160deg, rgba(13, 26, 42, 0.9), rgba(6, 12, 21, 0.92));
+      box-shadow: inset 0 1px 0 rgba(210, 240, 255, 0.06), 0 18px 50px rgba(0, 4, 10, 0.55);
+      overflow: hidden;
+    }
+    .hero__main::before {
+      content: '';
+      position: absolute;
+      inset: 0 0 auto;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, rgba(94, 242, 201, 0.7), rgba(111, 195, 255, 0.5), transparent);
+      opacity: 0.55;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      font-family: var(--mono);
+      font-size: 11px;
+      letter-spacing: 0.22em;
+      color: var(--mint);
+      text-transform: uppercase;
+    }
+    .eyebrow::before { content: ''; width: 18px; height: 1px; background: var(--mint); opacity: 0.7; }
+
+    h1 {
+      margin: 14px 0 6px;
+      font-size: clamp(1.9rem, 3.6vw, 2.9rem);
+      font-weight: 780;
+      letter-spacing: -0.025em;
+      line-height: 1.12;
+    }
+    h1 .en {
+      display: block;
+      margin-top: 8px;
+      font-family: var(--mono);
+      font-size: clamp(0.72rem, 1.2vw, 0.9rem);
+      font-weight: 500;
+      letter-spacing: 0.18em;
+      color: var(--quiet);
+    }
+
+    .lead {
+      margin: 16px 0 0;
+      max-width: 54ch;
+      color: var(--muted);
+      font-size: 14.5px;
+    }
+    .lead b { color: var(--text); font-weight: 650; }
+
+    .cta-row { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 24px; }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      padding: 12px 22px;
+      min-height: 46px;
+      border: 1px solid var(--line-strong);
+      border-radius: 11px;
+      background: rgba(10, 20, 33, 0.9);
+      color: var(--text);
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: 640;
+    }
+    .btn:hover { border-color: var(--mint); color: var(--mint); }
+    .btn--primary {
+      border-color: rgba(94, 242, 201, 0.55);
+      background: linear-gradient(135deg, rgba(94, 242, 201, 0.16), rgba(111, 195, 255, 0.1));
+      color: #d9fff4;
+    }
+    .btn--primary:hover { color: #ffffff; border-color: var(--mint); }
+
+    /* 右侧生命体征面板 */
+    .vitals {
+      display: flex;
+      flex-direction: column;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      background: rgba(5, 10, 18, 0.88);
+      padding: 20px 22px;
+      box-shadow: inset 0 1px 0 rgba(210, 240, 255, 0.05);
+    }
+    .vitals__head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: var(--mono);
+      font-size: 10.5px;
+      letter-spacing: 0.16em;
+      color: var(--quiet);
+      text-transform: uppercase;
+    }
+    .vitals__live { display: inline-flex; align-items: center; gap: 6px; color: var(--mint); }
+    .vitals__live::before { content: ''; width: 5px; height: 5px; border-radius: 50%; background: var(--mint); box-shadow: 0 0 7px var(--mint); }
+
+    .ecg { margin: 14px 0 6px; }
+    .ecg svg { display: block; width: 100%; height: 96px; }
+    .ecg__grid { stroke: rgba(110, 190, 255, 0.09); stroke-width: 1; }
+    .ecg__trace { fill: none; stroke: var(--mint); stroke-width: 2; opacity: 0.92; }
+    .ecg__trace--glow { fill: none; stroke: var(--mint); stroke-width: 6; opacity: 0.12; }
+
+    .vitals__grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      margin-top: auto;
+    }
+    .vital {
+      padding: 9px 12px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: rgba(8, 16, 28, 0.7);
+    }
+    .vital span { display: block; font-family: var(--mono); font-size: 9.5px; letter-spacing: 0.12em; color: var(--quiet); }
+    .vital strong { display: block; margin-top: 2px; font-family: var(--mono); font-size: 1.12rem; font-weight: 650; color: var(--ice); font-variant-numeric: tabular-nums; }
+    .vital strong em { font-style: normal; font-size: 0.62em; color: var(--quiet); margin-left: 3px; }
+
+    /* ===== 区块标题 ===== */
+    .block { margin: 34px 0 0; }
+    .block__head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 14px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--line);
+    }
+    .block__head h2 {
+      margin: 0;
+      font-size: 1.02rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+    }
+    .block__head span { font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.18em; color: var(--quiet); text-transform: uppercase; }
+
+    /* ===== 任务模块 ===== */
+    .mods {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+    }
+    .mod {
+      position: relative;
+      padding: 16px 16px 15px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: var(--panel);
+    }
+    .mod::after {
+      content: '';
+      position: absolute;
+      right: 10px;
+      top: 12px;
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: rgba(95, 116, 136, 0.7);
+    }
+    .mod--active::after { background: var(--mint); box-shadow: 0 0 7px var(--mint); }
+    .mod__no { font-family: var(--mono); font-size: 10px; letter-spacing: 0.14em; color: var(--quiet); }
+    .mod__name { margin: 6px 0 3px; font-size: 14px; font-weight: 660; }
+    .mod__en { font-family: var(--mono); font-size: 10px; letter-spacing: 0.08em; color: var(--quiet); }
+    .mod__desc { margin: 8px 0 0; font-size: 11.5px; color: var(--muted); line-height: 1.55; }
+
+    /* ===== 产出入口 ===== */
+    .outs {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+    }
+    .out {
+      display: block;
+      padding: 16px 18px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: rgba(7, 14, 24, 0.8);
+      text-decoration: none;
+      color: inherit;
+    }
+    .out:hover { border-color: var(--line-strong); }
+    .out h3 { margin: 0 0 3px; font-size: 13.5px; font-weight: 650; }
+    .out p { margin: 0; font-size: 11.5px; color: var(--quiet); }
+    .out__tag { display: inline-block; margin-bottom: 7px; font-family: var(--mono); font-size: 9.5px; letter-spacing: 0.14em; color: var(--mint); }
+
+    /* ===== 页脚 ===== */
+    footer {
+      margin-top: 36px;
+      padding-top: 16px;
+      border-top: 1px solid var(--line);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 20px;
+      justify-content: space-between;
+      font-family: var(--mono);
+      font-size: 10.5px;
+      letter-spacing: 0.08em;
+      color: var(--quiet);
+    }
+    footer a { color: var(--muted); text-decoration: none; }
+    footer a:hover { color: var(--mint); }
+
+    @media (max-width: 900px) {
+      .hero { grid-template-columns: 1fr; }
+      .mods { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .outs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 560px) {
+      .wrap { padding-top: calc(18px + env(safe-area-inset-top)); }
+      .hero__main { padding: 24px 20px 22px; }
+      .mods { grid-template-columns: 1fr; }
+      .outs { grid-template-columns: 1fr; }
+      .cta-row .btn { flex: 1 1 100%; justify-content: center; }
+      .hud { font-size: 10px; gap: 8px 14px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+
+    <div class="hud" role="status">
+      <span><i class="dot"></i>NEURAL COGNITION PLATFORM</span>
+      <span>DATA LOCAL</span>
+      <span class="ok">OFFLINE · SECURE</span>
+      <span class="spacer"></span>
+      <span>BUILD v2.0</span>
+      <span>8 MODULES</span>
+    </div>
+
+    <section class="hero">
+      <div class="hero__main">
+        <span class="eyebrow">Intelligent Medical Engineering · 智能医学工程</span>
+        <h1>认知—运动行为量化平台
+          <span class="en">MOTOR-COG PROBE / BEHAVIORAL BIOMARKER SUITE</span>
+        </h1>
+        <p class="lead">通过浏览器采集 <b>8 项认知—运动任务</b>的毫秒级行为数据，经特征工程与机器学习，把反应时、抑制控制、指向精度与追踪误差转化为可量化的<b>行为数字表型</b>——面向睡眠/疲劳监测与神经运动功能评估的研究原型。</p>
+        <div class="cta-row">
+          <a class="btn btn--primary" href="web/index.html">开始实验 →</a>
+          <a class="btn" href="analysis/results/dashboard.html">结果仪表盘</a>
+          <a class="btn" href="analysis/results/final_report.md">最终报告</a>
+        </div>
+      </div>
+
+      <aside class="vitals" aria-label="行为信号示意面板">
+        <div class="vitals__head">
+          <span>BEHAVIORAL SIGNAL</span>
+          <span class="vitals__live">SIMULATED</span>
+        </div>
+        <div class="ecg">
+          <svg viewBox="0 0 320 96" preserveAspectRatio="none" aria-hidden="true">
+            <g class="ecg__grid">
+              <line x1="0" y1="24" x2="320" y2="24"/>
+              <line x1="0" y1="48" x2="320" y2="48"/>
+              <line x1="0" y1="72" x2="320" y2="72"/>
+              <line x1="80" y1="0" x2="80" y2="96"/>
+              <line x1="160" y1="0" x2="160" y2="96"/>
+              <line x1="240" y1="0" x2="240" y2="96"/>
+            </g>
+            <path class="ecg__trace--glow" d="M0 48 L28 48 L34 44 L40 52 L46 48 L54 48 L58 46 L62 50 L84 50 L90 46 L96 50 L102 48 L120 48 L126 47 L130 49 L150 49 L156 48 L160 48 L166 48 L172 36 L176 66 L180 30 L184 58 L188 48 L196 48 L202 46 L208 50 L230 50 L236 46 L242 50 L248 48 L270 48 L278 44 L284 52 L290 48 L300 48 L306 47 L310 49 L320 48"/>
+            <path class="ecg__trace" d="M0 48 L28 48 L34 44 L40 52 L46 48 L54 48 L58 46 L62 50 L84 50 L90 46 L96 50 L102 48 L120 48 L126 47 L130 49 L150 49 L156 48 L160 48 L166 48 L172 36 L176 66 L180 30 L184 58 L188 48 L196 48 L202 46 L208 50 L230 50 L236 46 L242 50 L248 48 L270 48 L278 44 L284 52 L290 48 L300 48 L306 47 L310 49 L320 48"/>
+          </svg>
+        </div>
+        <div class="vitals__grid">
+          <div class="vital"><span>HRV · SDNN</span><strong>62<em>ms</em></strong></div>
+          <div class="vital"><span>RT · MEDIAN</span><strong>312<em>ms</em></strong></div>
+          <div class="vital"><span>FATIGUE IDX</span><strong>0.42</strong></div>
+          <div class="vital"><span>AUC · LOO</span><strong>0.889</strong></div>
+        </div>
+      </aside>
+    </section>
+
+    <section class="block">
+      <div class="block__head">
+        <h2>任务模块 / TASK MODULES</h2>
+        <span>8 protocols · ms precision</span>
+      </div>
+      <div class="mods">
+        <article class="mod mod--active">
+          <div class="mod__no">M00</div>
+          <h3 class="mod__name">设备校准</h3>
+          <div class="mod__en">CALIBRATION</div>
+          <p class="mod__desc">5 次中心目标点击，建立指针偏移基线。</p>
+        </article>
+        <article class="mod mod--active">
+          <div class="mod__no">M01</div>
+          <h3 class="mod__name">简单反应时</h3>
+          <div class="mod__en">SRT</div>
+          <p class="mod__desc">30 试次随机等待后的空格响应，测量警觉与处理速度。</p>
+        </article>
+        <article class="mod mod--active">
+          <div class="mod__no">M02</div>
+          <h3 class="mod__name">Go / No-Go</h3>
+          <div class="mod__desc">40 试次，测量反应抑制与冲动错误。</div>
+          <div class="mod__en">INHIBITORY CONTROL</div>
+        </article>
+        <article class="mod mod--active">
+          <div class="mod__no">M03</div>
+          <h3 class="mod__name">指向任务</h3>
+          <div class="mod__desc">25 次目标点击，记录落点偏差与轨迹。</div>
+          <div class="mod__en">POINTING</div>
+        </article>
+        <article class="mod mod--active">
+          <div class="mod__no">M04</div>
+          <h3 class="mod__name">Fitts 指向</h3>
+          <div class="mod__desc">2×2 距离/宽度条件，计算吞吐量 TP 与回归 R²。</div>
+          <div class="mod__en">FITTS LAW</div>
+        </article>
+        <article class="mod mod--active">
+          <div class="mod__no">M05</div>
+          <h3 class="mod__name">连续追踪</h3>
+          <div class="mod__desc">30 s Lissajous 跟随，量化目标内占比与滞后。</div>
+          <div class="mod__en">PURSUIT TRACKING</div>
+        </article>
+        <article class="mod mod--active">
+          <div class="mod__no">M06</div>
+          <h3 class="mod__name">Stroop 色词</h3>
+          <div class="mod__desc">30 试次词义—墨色干扰，测量冲突加工代价。</div>
+          <div class="mod__en">STROOP</div>
+        </article>
+        <article class="mod mod--active">
+          <div class="mod__no">M07</div>
+          <h3 class="mod__name">2-back 记忆</h3>
+          <div class="mod__desc">24 试次工作记忆更新，测量持续注意与容量。</div>
+          <div class="mod__en">N-BACK</div>
+        </article>
+      </div>
+    </section>
+
+    <section class="block">
+      <div class="block__head">
+        <h2>数据产出 / OUTPUTS</h2>
+        <span>analysis · ml · reporting</span>
+      </div>
+      <div class="outs">
+        <a class="out" href="analysis/results/dashboard.html">
+          <span class="out__tag">DASHBOARD</span>
+          <h3>交互式结果仪表盘</h3>
+          <p>ROC、特征重要性与分组分布浏览器</p>
+        </a>
+        <a class="out" href="analysis/results/final_report.md">
+          <span class="out__tag">REPORT</span>
+          <h3>最终研究报告</h3>
+          <p>方法、结果与局限性的完整说明</p>
+        </a>
+        <a class="out" href="analysis/results/test_summary.md">
+          <span class="out__tag">QA</span>
+          <h3>测试汇总</h3>
+          <p>自检、单元测试与历史验证记录</p>
+        </a>
+        <a class="out" href="portfolio/index.html">
+          <span class="out__tag">PORTFOLIO</span>
+          <h3>项目作品集</h3>
+          <p>一页式项目介绍与个人方向</p>
+        </a>
+        <a class="out" href="simulator/index.html">
+          <span class="out__tag">SIMULATOR</span>
+          <h3>轨迹模拟器</h3>
+          <p>Fitts 定律与追踪任务的教学演示</p>
+        </a>
+        <a class="out" href="README.md">
+          <span class="out__tag">DOCS</span>
+          <h3>运行说明</h3>
+          <p>离线启动、数据格式与复现步骤</p>
+        </a>
+      </div>
+    </section>
+
+    <footer>
+      <span>NEURO-COGNITION LAB · 智能医学工程 · 2026</span>
+      <span><a href="analysis/results/compliance.md">合规说明</a> · 数据仅存本机 · 零外部资源</span>
+    </footer>
+
+  </div>
+</body>
+</html>

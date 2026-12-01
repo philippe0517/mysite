@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#05080c">
+  <meta name="referrer" content="no-referrer">
+  <title>认知-运动功能量化原型 · motor-cog-probe</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div id="demoBanner" class="demo-banner hidden">演示数据（仿真） · 非真实被试结果 · 不写入本机会话</div>
+  <div id="storageBanner" class="demo-banner storage-banner hidden" role="alert">
+    本机存储写入失败（可能空间不足或浏览器禁用了 localStorage）。请立即导出 CSV，否则新数据可能丢失。
+  </div>
+
+  <main id="app">
+    <section id="consentScreen" class="screen consent-screen">
+      <div class="panel">
+        <p class="eyebrow">课程研究项目 · 研究原型 · 数据格式 v1.5</p>
+        <h1>认知-运动功能量化原型</h1>
+        <p class="lead">本原型包含简单反应时、Go/No-Go、指向精度、Fitts 指向时间、持续追踪与设备校准等任务。数据只保存在本机浏览器，不上传、不联网；合成数据用于验证完整分析管线。</p>
+
+        <div class="notice">
+          <p>本原型仅用于课程学习与研究演示，<strong>非医疗器械，不用于诊断或治疗</strong>。所有指标只作行为学描述，不构成任何个体结论。</p>
+          <p>不收集姓名、学号或联系方式；被试仅用编号标识。你可以在任何阶段停止，并在首页清除本机数据。</p>
+        </div>
+
+        <label class="check-row">
+          <input type="checkbox" id="consentCheck">
+          <span>我已阅读以上说明，自愿参加并同意在本机保存匿名数据。</span>
+        </label>
+
+        <div class="form-grid">
+          <label>被试编号
+            <input id="subjectId" type="text" maxlength="24" autocomplete="off" spellcheck="false" placeholder="留空自动生成">
+          </label>
+          <label>KSS 困倦评分（1–9）
+            <input id="kss" type="number" inputmode="numeric" min="1" max="9" step="1" value="5" autocomplete="off">
+          </label>
+          <label>昨夜睡眠（小时）
+            <input id="sleepHours" type="number" inputmode="decimal" min="0" max="24" step="0.5" value="7.5" autocomplete="off">
+          </label>
+          <label>咖啡因（mg，可选）
+            <input id="caffeineMg" type="number" inputmode="numeric" min="0" max="1000" step="10" value="0" autocomplete="off">
+          </label>
+        </div>
+
+        <div id="deviceInfo" class="device-grid" aria-label="设备信息"></div>
+
+        <button id="startBtn" class="primary" disabled>开始实验</button>
+        <p class="hint">开始后进入全屏；任务中隐藏系统光标并显示程序化准星，同时禁用右键。反应任务用空格，指向与 Fitts 用鼠标，追踪任务移动鼠标跟随目标。</p>
+        <p class="foot-note">数据仅保存在本机浏览器 · 完全离线运行 · 无任何网络传输</p>
+      </div>
+    </section>
+
+    <section id="homeScreen" class="screen home-screen hidden">
+      <div class="panel">
+        <p class="eyebrow">本机会话</p>
+        <h1>准备开始</h1>
+        <div id="homeMeta" class="meta-grid"></div>
+        <div id="homeCounts" class="count-grid"></div>
+
+        <div class="button-row">
+          <button id="continueBtn" class="primary">继续实验</button>
+          <button id="viewResultsBtn" class="secondary hidden">查看结果</button>
+          <button id="newSessionBtn" class="secondary">开始新实验</button>
+        </div>
+        <div class="button-row">
+          <button id="homeExportBtn" class="ghost">导出 CSV</button>
+          <button id="demoBtn" class="ghost">演示模式（仿真）</button>
+          <button id="clearBtn" class="ghost danger">清空本机数据</button>
+        </div>
+
+        <div id="homeExportPanel" class="export-panel hidden">
+          <p>导出当前会话（UTF-8 CSV，仅本机生成）：</p>
+          <div class="button-row">
+            <button data-export="session_meta" class="secondary">session_meta.csv</button>
+            <button data-export="trials" class="secondary">trials.csv</button>
+            <button data-export="clicks" class="secondary">clicks.csv</button>
+            <button data-export="trajectories" class="secondary">trajectories.csv</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="taskScreen" class="task-screen hidden">
+      <div class="task-top">
+        <div id="taskTitle" class="task-title">任务</div>
+        <div id="taskProgress" class="task-progress"></div>
+      </div>
+
+      <div id="taskPrep" class="task-prep">
+        <h2 id="taskPrepTitle">任务</h2>
+        <p id="taskPrepText"></p>
+        <button id="taskStartBtn" class="primary">开始</button>
+        <p class="hint">任务中隐藏系统光标并禁用右键；请保持全屏与单标签页。</p>
+      </div>
+
+      <div id="taskStage" class="task-stage hidden" data-state="idle" data-task="" data-trial="" data-stimulus="" data-practice="">
+        <div id="taskFixation" class="fixation hidden" aria-hidden="true">+</div>
+        <div id="taskDot" class="dot hidden" aria-hidden="true"></div>
+        <div id="calibrationTarget" class="calibration-target hidden" aria-hidden="true"></div>
+        <div id="pointingTarget" class="pointing-target hidden" aria-hidden="true"></div>
+        <div id="fittsStart" class="fitts-start hidden" aria-hidden="true"></div>
+        <div id="fittsTarget" class="fitts-target hidden" aria-hidden="true"></div>
+        <div id="trackingTarget" class="tracking-target hidden" aria-hidden="true"></div>
+        <div id="aimCursor" class="aim-cursor hidden" aria-hidden="true"></div>
+        <div id="stroopWord" class="stroop-word hidden" aria-hidden="true"></div>
+        <div id="stroopButtons" class="choice-buttons hidden">
+          <button type="button" data-color="red">红</button>
+          <button type="button" data-color="green">绿</button>
+          <button type="button" data-color="blue">蓝</button>
+        </div>
+        <div id="nbackLetter" class="nback-letter hidden" aria-hidden="true"></div>
+        <div id="nbackButtons" class="choice-buttons hidden">
+          <button type="button" data-answer="match">匹配</button>
+          <button type="button" data-answer="mismatch">不匹配</button>
+        </div>
+        <div id="taskFeedback" class="feedback hidden" aria-live="polite"></div>
+      </div>
+
+      <div id="taskBlock" class="task-block hidden">
+        <h2 id="taskBlockTitle">练习结束</h2>
+        <p id="taskBlockText"></p>
+        <button id="blockStartBtn" class="primary">开始正式试次</button>
+      </div>
+
+      <div id="taskStatus" class="task-status" role="status" aria-live="polite"></div>
+    </section>
+
+    <section id="resultsScreen" class="screen results-screen hidden">
+      <div class="panel wide">
+        <div class="results-head">
+          <div>
+            <p class="eyebrow">阶段结果</p>
+            <h1>行为任务结果</h1>
+            <p id="resultsSource" class="source-line"></p>
+          </div>
+          <button id="resultsHomeBtn" class="secondary">返回首页</button>
+        </div>
+
+        <div id="resultsMeta" class="meta-grid"></div>
+        <div id="resultCards" class="result-grid"></div>
+        <div id="pointingResults" class="pointing-results"></div>
+        <div id="fittsResults" class="pointing-results"></div>
+        <div id="trackingResults" class="pointing-results"></div>
+        <div id="stroopResults" class="pointing-results"></div>
+        <div id="nbackResults" class="pointing-results"></div>
+
+        <div class="button-row">
+          <button id="resultsExportBtn" class="secondary">导出 CSV</button>
+        </div>
+        <div id="resultsExportPanel" class="export-panel hidden">
+          <p>导出当前会话（UTF-8 CSV，仅本机生成）：</p>
+          <div class="button-row">
+            <button data-export="session_meta" class="secondary">session_meta.csv</button>
+            <button data-export="trials" class="secondary">trials.csv</button>
+            <button data-export="clicks" class="secondary">clicks.csv</button>
+            <button data-export="trajectories" class="secondary">trajectories.csv</button>
+          </div>
+        </div>
+
+        <p class="hint">本页只描述行为学统计，不构成个体结论；数据仅保存在本机。SRT、Go/No-Go、指向、Fitts 与追踪分别完成后展示；所有 synthetic 数据均标注为仿真。</p>
+      </div>
+    </section>
+  </main>
+
+  <noscript>
+    <p style="padding:24px;color:#e6eef4">本原型需要 JavaScript 才能运行；数据不会上传。</p>
+  </noscript>
+
+  <script src="js/stats.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/pointing.js"></script>
+  <script src="js/fitts.js"></script>
+  <script src="js/tracking.js"></script>
+  <script src="js/tasks.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>

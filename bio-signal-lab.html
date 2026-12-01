@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#04070d">
+  <meta name="referrer" content="no-referrer">
+  <title>生物信号实验室 · Bio-Signal Lab</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #04070d;
+      --panel: rgba(8, 16, 28, 0.88);
+      --line: rgba(110, 190, 255, 0.15);
+      --line-strong: rgba(120, 205, 255, 0.34);
+      --text: #e8f3fb;
+      --muted: #93a9bd;
+      --quiet: #5f7488;
+      --ice: #6fc3ff;
+      --mint: #5ef2c9;
+      --amber: #f2c66d;
+      --mono: "Cascadia Code", "Consolas", ui-monospace, monospace;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; min-height: 100%; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, "Segoe UI", "Microsoft YaHei", sans-serif;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+      touch-action: manipulation;
+      background-image:
+        radial-gradient(1000px 560px at 82% -8%, rgba(94, 242, 201, 0.07), transparent 60%),
+        radial-gradient(800px 480px at 6% 2%, rgba(111, 195, 255, 0.08), transparent 62%),
+        linear-gradient(rgba(110, 190, 255, 0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(110, 190, 255, 0.04) 1px, transparent 1px);
+      background-size: auto, auto, 48px 48px, 48px 48px;
+      background-attachment: fixed;
+    }
+    .wrap {
+      max-width: 1060px;
+      margin: 0 auto;
+      padding: calc(26px + env(safe-area-inset-top)) calc(20px + env(safe-area-inset-right)) calc(36px + env(safe-area-inset-bottom)) calc(20px + env(safe-area-inset-left));
+    }
+    .back {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-family: var(--mono);
+      font-size: 11px;
+      letter-spacing: 0.1em;
+      color: var(--quiet);
+      text-decoration: none;
+    }
+    .back:hover { color: var(--mint); }
+    header { margin: 14px 0 20px; }
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      font-family: var(--mono);
+      font-size: 11px;
+      letter-spacing: 0.2em;
+      color: var(--mint);
+      text-transform: uppercase;
+    }
+    .eyebrow::before { content: ''; width: 18px; height: 1px; background: var(--mint); opacity: 0.7; }
+    h1 { margin: 10px 0 6px; font-size: clamp(1.6rem, 3.4vw, 2.3rem); font-weight: 770; letter-spacing: -0.02em; }
+    .lead { margin: 0; max-width: 70ch; color: var(--muted); font-size: 14px; }
+
+    .panel {
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      background: var(--panel);
+      box-shadow: inset 0 1px 0 rgba(210, 240, 255, 0.05), 0 14px 40px rgba(0, 4, 10, 0.5);
+      padding: 18px 20px;
+    }
+
+    .stage-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .stage-head .label { font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.16em; color: var(--quiet); text-transform: uppercase; }
+    .live { display: inline-flex; align-items: center; gap: 6px; font-family: var(--mono); font-size: 10.5px; color: var(--mint); }
+    .live::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: var(--mint); box-shadow: 0 0 8px var(--mint); }
+
+    canvas { display: block; width: 100%; height: 260px; border: 1px solid var(--line); border-radius: 10px; background: #030710; }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 14px 22px;
+      margin-top: 14px;
+    }
+    .seg { display: inline-flex; border: 1px solid var(--line-strong); border-radius: 9px; overflow: hidden; }
+    .seg button {
+      padding: 8px 16px;
+      min-height: 38px;
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      font: inherit;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .seg button + button { border-left: 1px solid var(--line); }
+    .seg button.on { background: rgba(94, 242, 201, 0.14); color: var(--mint); }
+    .slider { display: inline-flex; align-items: center; gap: 10px; color: var(--muted); font-size: 12.5px; }
+    .slider input { width: 130px; accent-color: #5ef2c9; }
+    .slider output { font-family: var(--mono); color: var(--ice); min-width: 54px; }
+
+    .stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-top: 14px; }
+    .stat { padding: 12px 14px; border: 1px solid var(--line); border-radius: 10px; background: rgba(6, 12, 21, 0.75); }
+    .stat span { display: block; font-family: var(--mono); font-size: 9.5px; letter-spacing: 0.12em; color: var(--quiet); }
+    .stat strong { display: block; margin-top: 3px; font-family: var(--mono); font-size: 1.28rem; font-weight: 650; color: var(--ice); font-variant-numeric: tabular-nums; }
+    .stat strong em { font-style: normal; font-size: 0.58em; color: var(--quiet); margin-left: 3px; }
+
+    .note { margin-top: 18px; font-size: 12px; color: var(--quiet); }
+    .note b { color: var(--muted); font-weight: 600; }
+
+    footer { margin-top: 26px; padding-top: 14px; border-top: 1px solid var(--line); font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.08em; color: var(--quiet); display: flex; flex-wrap: wrap; gap: 8px 20px; justify-content: space-between; }
+
+    @media (max-width: 700px) {
+      canvas { height: 220px; }
+      .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .slider input { width: 90px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <a class="back" href="index.html">← 返回个人主页</a>
+
+    <header>
+      <span class="eyebrow">Bio-Signal Lab · 智能医学工程</span>
+      <h1>生物信号实验室</h1>
+      <p class="lead">实时合成心电（ECG）与光电容积脉搏波（PPG），演示 R 峰检测与心率变异性（HRV）提取——可穿戴健康监测的核心信号链。移动心率与噪声，观察指标如何变化。</p>
+    </header>
+
+    <div class="panel">
+      <div class="stage-head">
+        <span class="label">SIGNAL STREAM · 8 s window · 200 Hz</span>
+        <span class="live">LIVE SYNTHESIS</span>
+      </div>
+      <canvas id="scope"></canvas>
+
+      <div class="controls">
+        <div class="seg" role="group" aria-label="信号模式">
+          <button type="button" data-mode="ecg" class="on">ECG 心电</button>
+          <button type="button" data-mode="ppg">PPG 脉搏波</button>
+        </div>
+        <label class="slider">心率
+          <input id="hr" type="range" min="48" max="140" step="1" value="72">
+          <output id="hrOut">72 bpm</output>
+        </label>
+        <label class="slider">噪声
+          <input id="noise" type="range" min="0" max="100" step="1" value="18">
+          <output id="noiseOut">18%</output>
+        </label>
+      </div>
+
+      <div class="stats">
+        <div class="stat"><span>HEART RATE</span><strong id="sHr">—<em>bpm</em></strong></div>
+        <div class="stat"><span>RR INTERVAL</span><strong id="sRr">—<em>ms</em></strong></div>
+        <div class="stat"><span>SDNN · HRV</span><strong id="sSdnn">—<em>ms</em></strong></div>
+        <div class="stat"><span>SIGNAL QUALITY</span><strong id="sSq">—<em>%</em></strong></div>
+      </div>
+    </div>
+
+    <p class="note"><b>原理说明：</b>ECG 由 P 波、QRS 波群与 T 波的高斯叠加合成；R 峰用幅度阈值 + 不应期检测；HRV 的 SDNN 为相邻 RR 间期标准差。真实设备还需带通滤波、运动伪影校正与房颤筛查等处理。</p>
+
+    <footer>
+      <span>BIO-SIGNAL LAB · 教学演示 · 数据不离开浏览器</span>
+      <span><a style="color:var(--muted);text-decoration:none" href="index.html">返回主页</a></span>
+    </footer>
+  </div>
+
+  <script>
+  (function () {
+    'use strict';
+
+    var canvas = document.getElementById('scope');
+    var ctx = canvas.getContext('2d');
+    var hrInput = document.getElementById('hr');
+    var hrOut = document.getElementById('hrOut');
+    var noiseInput = document.getElementById('noise');
+    var noiseOut = document.getElementById('noiseOut');
+    var elHr = document.getElementById('sHr');
+    var elRr = document.getElementById('sRr');
+    var elSdnn = document.getElementById('sSdnn');
+    var elSq = document.getElementById('sSq');
+
+    var FS = 200;                // 采样率
+    var WINDOW = 8;              // 显示窗口（秒）
+    var mode = 'ecg';
+    var samples = [];            // {t, v}
+    var t = 0;
+    var lastFrame = 0;
+    var rPeaks = [];             // 秒
+    var lastDetect = -10;
+
+    /* 高斯函数 */
+    function g(p, mu, sigma) { var d = p - mu; return Math.exp(-(d * d) / (2 * sigma * sigma)); }
+
+    /* 单个心搏在相位 p（0..1）处的幅值 */
+    function beatECG(p, beatPhase) {
+      var v = 0;
+      v += 0.12 * g(p, 0.16, 0.022);   // P
+      v -= 0.12 * g(p, 0.245, 0.008);  // Q
+      v += 1.00 * g(p, 0.268, 0.0075); // R
+      v -= 0.26 * g(p, 0.295, 0.009);  // S
+      v += 0.28 * g(p, 0.46, 0.045);   // T
+      return v * (0.92 + 0.08 * Math.sin(beatPhase * 7.3));
+    }
+    function beatPPG(p) {
+      return 0.85 * g(p, 0.18, 0.055) + 0.35 * g(p, 0.42, 0.06) + 0.06 * g(p, 0.62, 0.08);
+    }
+
+    function valueAt(time, hr) {
+      // 生理性心率波动（呼吸性窦性心律不齐的简化模型）
+      var hrEff = hr * (1 + 0.035 * Math.sin(time * 0.35) + 0.02 * Math.sin(time * 1.7));
+      var period = 60 / hrEff;
+      var phase = (((time % period) + period) % period) / period;
+      var beatIndex = Math.floor(time / period);
+      var v = mode === 'ecg' ? beatECG(phase, beatIndex) : beatPPG(phase);
+      v += 0.03 * Math.sin(time * 2 * Math.PI * 0.25);            // 基线漂移
+      v += (Math.random() - 0.5) * 2 * (Number(noiseInput.value) / 100) * 0.16; // 噪声
+      return v;
+    }
+
+    function detectR(tNow) {
+      // 在最近 0.2 s 内找局部最大；超过阈值且距上次 > 0.27 s 记为 R 峰
+      var recent = samples.filter(function (s) { return s.t > tNow - 0.2 && s.t <= tNow; });
+      if (!recent.length) return;
+      var peak = recent.reduce(function (a, b) { return b.v > a.v ? b : a; });
+      var threshold = mode === 'ecg' ? 0.55 : 0.55;
+      if (peak.v > threshold && peak.t - lastDetect > 0.27) {
+        rPeaks.push(peak.t);
+        if (rPeaks.length > 40) rPeaks.shift();
+        lastDetect = peak.t;
+        updateStats();
+      }
+    }
+
+    function updateStats() {
+      if (rPeaks.length < 2) return;
+      var rr = [];
+      for (var i = 1; i < rPeaks.length; i++) rr.push((rPeaks[i] - rPeaks[i - 1]) * 1000);
+      var mean = rr.reduce(function (a, b) { return a + b; }, 0) / rr.length;
+      var sq = rr.reduce(function (a, b) { return a + (b - mean) * (b - mean); }, 0) / rr.length;
+      var sdnn = Math.sqrt(sq);
+      elHr.innerHTML = Math.round(60000 / mean) + '<em>bpm</em>';
+      elRr.innerHTML = Math.round(mean) + '<em>ms</em>';
+      elSdnn.innerHTML = Math.round(sdnn) + '<em>ms</em>';
+      var noise = Number(noiseInput.value);
+      elSq.innerHTML = Math.max(20, Math.round(100 - noise * 0.85)) + '<em>%</em>';
+    }
+
+    function draw(now) {
+      var dpr = window.devicePixelRatio || 1;
+      var w = canvas.clientWidth, h = canvas.clientHeight;
+      if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
+        canvas.width = Math.round(w * dpr);
+        canvas.height = Math.round(h * dpr);
+      }
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, w, h);
+
+      // 网格
+      ctx.strokeStyle = 'rgba(110,190,255,0.07)';
+      ctx.lineWidth = 1;
+      var step = 40;
+      for (var x = 0; x < w; x += step) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke(); }
+      for (var y = 0; y < h; y += step) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke(); }
+
+      // 推进时间
+      if (!lastFrame) lastFrame = now;
+      var dt = Math.min(0.05, (now - lastFrame) / 1000);
+      lastFrame = now;
+      t += dt;
+      var hr = Number(hrInput.value);
+      var need = Math.round(dt * FS);
+      for (var i = 0; i < need; i++) {
+        var tn = t - dt + (i + 1) / FS;
+        samples.push({ t: tn, v: valueAt(tn, hr) });
+      }
+      var cutoff = t - WINDOW - 1;
+      while (samples.length && samples[0].t < cutoff) samples.shift();
+      detectR(t);
+
+      // 波形
+      var t0 = t - WINDOW;
+      ctx.lineWidth = 1.8;
+      ctx.strokeStyle = mode === 'ecg' ? '#5ef2c9' : '#6fc3ff';
+      ctx.beginPath();
+      var started = false;
+      for (var j = 0; j < samples.length; j++) {
+        var s = samples[j];
+        if (s.t < t0) continue;
+        var px = (s.t - t0) / WINDOW * w;
+        var py = h / 2 - s.v * (h * 0.34);
+        if (!started) { ctx.moveTo(px, py); started = true; } else { ctx.lineTo(px, py); }
+      }
+      ctx.stroke();
+
+      // R 峰标记
+      ctx.fillStyle = '#f2c66d';
+      for (var k = 0; k < rPeaks.length; k++) {
+        var pt = rPeaks[k];
+        if (pt < t0) continue;
+        var rx = (pt - t0) / WINDOW * w;
+        ctx.beginPath();
+        ctx.arc(rx, h * 0.14, 3, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      requestAnimationFrame(draw);
+    }
+
+    document.querySelectorAll('.seg button').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        mode = btn.dataset.mode;
+        document.querySelectorAll('.seg button').forEach(function (b) { b.classList.toggle('on', b === btn); });
+        samples = []; rPeaks = []; lastDetect = -10;
+        elHr.textContent = '—'; elRr.textContent = '—'; elSdnn.textContent = '—'; elSq.textContent = '—';
+      });
+    });
+    hrInput.addEventListener('input', function () { hrOut.textContent = hrInput.value + ' bpm'; });
+    noiseInput.addEventListener('input', function () { noiseOut.textContent = noiseInput.value + '%'; });
+
+    /* 预填充 3 秒历史采样，打开即见波形与指标 */
+    (function prime() {
+      var hr = Number(hrInput.value);
+      for (var tn = -3; tn < 0; tn += 1 / FS) {
+        samples.push({ t: tn, v: valueAt(tn, hr) });
+      }
+      for (var tt = -2.8; tt <= 0; tt += 0.05) detectR(tt);
+    })();
+
+    requestAnimationFrame(draw);
+  })();
+  </script>
+</body>
+</html>

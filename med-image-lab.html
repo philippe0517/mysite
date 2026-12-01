@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#04070d">
+  <meta name="referrer" content="no-referrer">
+  <title>医学影像实验室 · Med-Image Lab</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #04070d;
+      --panel: rgba(8, 16, 28, 0.88);
+      --line: rgba(110, 190, 255, 0.15);
+      --line-strong: rgba(120, 205, 255, 0.34);
+      --text: #e8f3fb;
+      --muted: #93a9bd;
+      --quiet: #5f7488;
+      --ice: #6fc3ff;
+      --mint: #5ef2c9;
+      --amber: #f2c66d;
+      --mono: "Cascadia Code", "Consolas", ui-monospace, monospace;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; min-height: 100%; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, "Segoe UI", "Microsoft YaHei", sans-serif;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+      touch-action: manipulation;
+      background-image:
+        radial-gradient(1000px 560px at 84% -8%, rgba(111, 195, 255, 0.08), transparent 60%),
+        radial-gradient(800px 480px at 4% 4%, rgba(94, 242, 201, 0.06), transparent 62%),
+        linear-gradient(rgba(110, 190, 255, 0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(110, 190, 255, 0.04) 1px, transparent 1px);
+      background-size: auto, auto, 48px 48px, 48px 48px;
+      background-attachment: fixed;
+    }
+    .wrap {
+      max-width: 1060px;
+      margin: 0 auto;
+      padding: calc(26px + env(safe-area-inset-top)) calc(20px + env(safe-area-inset-right)) calc(36px + env(safe-area-inset-bottom)) calc(20px + env(safe-area-inset-left));
+    }
+    .back { display: inline-flex; align-items: center; gap: 7px; font-family: var(--mono); font-size: 11px; letter-spacing: 0.1em; color: var(--quiet); text-decoration: none; }
+    .back:hover { color: var(--mint); }
+    header { margin: 14px 0 20px; }
+    .eyebrow { display: inline-flex; align-items: center; gap: 9px; font-family: var(--mono); font-size: 11px; letter-spacing: 0.2em; color: var(--mint); text-transform: uppercase; }
+    .eyebrow::before { content: ''; width: 18px; height: 1px; background: var(--mint); opacity: 0.7; }
+    h1 { margin: 10px 0 6px; font-size: clamp(1.6rem, 3.4vw, 2.3rem); font-weight: 770; letter-spacing: -0.02em; }
+    .lead { margin: 0; max-width: 72ch; color: var(--muted); font-size: 14px; }
+
+    .panel { border: 1px solid var(--line); border-radius: 16px; background: var(--panel); box-shadow: inset 0 1px 0 rgba(210, 240, 255, 0.05), 0 14px 40px rgba(0, 4, 10, 0.5); padding: 18px 20px; }
+
+    .stage { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .view { position: relative; }
+    .view__tag {
+      position: absolute; left: 10px; top: 10px; z-index: 2;
+      font-family: var(--mono); font-size: 9.5px; letter-spacing: 0.14em;
+      color: #cdefff; background: rgba(4, 8, 15, 0.72);
+      border: 1px solid var(--line); border-radius: 6px; padding: 2px 8px;
+    }
+    canvas { display: block; width: 100%; height: 300px; border: 1px solid var(--line); border-radius: 10px; background: #030710; object-fit: contain; }
+
+    .modes { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+    .modes button {
+      padding: 8px 14px; min-height: 40px;
+      border: 1px solid var(--line-strong); border-radius: 9px;
+      background: rgba(10, 20, 33, 0.85); color: var(--muted);
+      font: inherit; font-size: 12.5px; cursor: pointer;
+    }
+    .modes button:hover { color: var(--text); }
+    .modes button.on { border-color: rgba(94, 242, 201, 0.6); background: rgba(94, 242, 201, 0.13); color: var(--mint); }
+
+    .toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 12px; }
+    .file {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 8px 16px; min-height: 40px;
+      border: 1px dashed var(--line-strong); border-radius: 9px;
+      color: var(--muted); font-size: 12.5px; cursor: pointer;
+    }
+    .file:hover { border-color: var(--mint); color: var(--mint); }
+    .file input { display: none; }
+    .reset {
+      padding: 8px 16px; min-height: 40px;
+      border: 1px solid var(--line-strong); border-radius: 9px;
+      background: rgba(10, 20, 33, 0.85); color: var(--muted);
+      font: inherit; font-size: 12.5px; cursor: pointer;
+    }
+    .reset:hover { color: var(--text); border-color: var(--ice); }
+
+    .stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-top: 14px; }
+    .stat { padding: 12px 14px; border: 1px solid var(--line); border-radius: 10px; background: rgba(6, 12, 21, 0.75); }
+    .stat span { display: block; font-family: var(--mono); font-size: 9.5px; letter-spacing: 0.12em; color: var(--quiet); }
+    .stat strong { display: block; margin-top: 3px; font-family: var(--mono); font-size: 1.22rem; font-weight: 650; color: var(--ice); font-variant-numeric: tabular-nums; }
+
+    .note { margin-top: 18px; font-size: 12px; color: var(--quiet); }
+    .note b { color: var(--muted); font-weight: 600; }
+
+    footer { margin-top: 26px; padding-top: 14px; border-top: 1px solid var(--line); font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.08em; color: var(--quiet); display: flex; flex-wrap: wrap; gap: 8px 20px; justify-content: space-between; }
+    footer a { color: var(--muted); text-decoration: none; }
+    footer a:hover { color: var(--mint); }
+
+    @media (max-width: 760px) {
+      .stage { grid-template-columns: 1fr; }
+      canvas { height: 220px; }
+      .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <a class="back" href="index.html">← 返回个人主页</a>
+
+    <header>
+      <span class="eyebrow">Med-Image Lab · 智能医学工程</span>
+      <h1>医学影像处理实验室</h1>
+      <p class="lead">对一张合成的胸部 X 光样影像做实时图像处理：高斯模糊、锐化、Sobel 边缘检测、阈值分割与伪彩映射。也可以上传自己的影像图片（仅在本地处理，不会上传）。</p>
+    </header>
+
+    <div class="panel">
+      <div class="stage">
+        <div class="view">
+          <span class="view__tag">ORIGINAL · 原始</span>
+          <canvas id="srcView"></canvas>
+        </div>
+        <div class="view">
+          <span class="view__tag">PROCESSED · 处理后</span>
+          <canvas id="outView"></canvas>
+        </div>
+      </div>
+
+      <div class="modes" role="group" aria-label="处理方式">
+        <button type="button" data-mode="none" class="on">原图</button>
+        <button type="button" data-mode="blur">高斯模糊</button>
+        <button type="button" data-mode="sharpen">锐化</button>
+        <button type="button" data-mode="sobel">Sobel 边缘</button>
+        <button type="button" data-mode="threshold">阈值分割</button>
+        <button type="button" data-mode="heat">伪彩增强</button>
+      </div>
+
+      <div class="toolbar">
+        <label class="file">上传影像 / 图片
+          <input id="fileInput" type="file" accept="image/*">
+        </label>
+        <button type="button" class="reset" id="resetBtn">恢复合成影像</button>
+      </div>
+
+      <div class="stats">
+        <div class="stat"><span>MEAN · 均值</span><strong id="sMean">—</strong></div>
+        <div class="stat"><span>STD · 对比度</span><strong id="sStd">—</strong></div>
+        <div class="stat"><span>EDGE DENSITY</span><strong id="sEdge">—</strong></div>
+        <div class="stat"><span>DIMENSION</span><strong id="sDim">—</strong></div>
+      </div>
+    </div>
+
+    <p class="note"><b>说明：</b>合成影像模拟了肺野、纵隔、心脏轮廓、肋骨弧线与局部病灶的灰度分布；Sobel 算子用 3×3 梯度核提取边缘，阈值分割采用固定阈值 105，伪彩为灰度到「深蓝→青→黄→白」的映射。这些是医学影像预处理中的基础步骤，真实诊断流程还涉及 DICOM、配准与深度学习分割。</p>
+
+    <footer>
+      <span>MED-IMAGE LAB · 教学演示 · 本地处理</span>
+      <span><a href="index.html">返回主页</a></span>
+    </footer>
+  </div>
+
+  <script>
+  (function () {
+    'use strict';
+
+    var W = 480, H = 340;
+    var srcCanvas = document.createElement('canvas');
+    srcCanvas.width = W; srcCanvas.height = H;
+    var srcCtx = srcCanvas.getContext('2d', { willReadFrequently: true });
+    var srcView = document.getElementById('srcView');
+    var outView = document.getElementById('outView');
+    var srcViewCtx = srcView.getContext('2d');
+    var outViewCtx = outView.getContext('2d');
+    var elMean = document.getElementById('sMean');
+    var elStd = document.getElementById('sStd');
+    var elEdge = document.getElementById('sEdge');
+    var elDim = document.getElementById('sDim');
+    var mode = 'none';
+    var baseImage = null;   // ImageData 原始
+    var uploaded = false;
+
+    /* ===== 合成胸部 X 光样影像 ===== */
+    function buildSynthetic() {
+      var img = srcCtx.createImageData(W, H);
+      var d = img.data;
+      function clamp(v) { return v < 0 ? 0 : v > 255 ? 255 : v; }
+      for (var y = 0; y < H; y++) {
+        for (var x = 0; x < W; x++) {
+          var v = 18;
+          // 肺野（两个椭圆，较暗）
+          function ellipse(cx, cy, rx, ry) {
+            var dx = (x - cx) / rx, dy = (y - cy) / ry;
+            return dx * dx + dy * dy;
+          }
+          var lungL = ellipse(128, 170, 96, 128);
+          var lungR = ellipse(352, 170, 96, 128);
+          if (lungL < 1 || lungR < 1) v = 52;
+          // 纵隔
+          if (ellipse(240, 170, 46, 152) < 1) v = 118;
+          // 心脏轮廓
+          if (ellipse(238, 205, 74, 88) < 1) v = 132;
+          // 肋骨（同心椭圆弧）
+          var rr = Math.sqrt(ellipse(240, 20, 250, 190));
+          var rib = Math.abs((rr * 190) % 26 - 13);
+          if (rib < 2.4 && lungL < 1.25 || rib < 2.4 && lungR < 1.25) v += 26;
+          // 脊柱
+          if (x > 233 && x < 247) v = 158 + Math.abs((y % 34) - 17) * 0.6;
+          // 锁骨（两条斜线）
+          if (Math.abs((y - 78) - (x - 240) * 0.18) < 2.5 && Math.abs(x - 240) < 110) v = Math.max(v, 150);
+          if (Math.abs((y - 78) + (x - 240) * 0.18) < 2.5 && Math.abs(x - 240) < 110) v = Math.max(v, 150);
+          // 病灶：右肺亮结节
+          var d1 = Math.sqrt((x - 356) * (x - 356) + (y - 132) * (y - 132));
+          if (d1 < 14) v += 90 * Math.exp(-(d1 * d1) / 90);
+          // 低密度区（左肺下叶）
+          var d2 = Math.sqrt((x - 118) * (x - 228) * (x - 118) + (y - 228) * (y - 228));
+          if (d2 < 20) v -= 22 * Math.exp(-(d2 * d2) / 180);
+          // 组织纹理与噪声
+          v += 4 * Math.sin(x * 0.35 + y * 0.12);
+          v += (Math.random() - 0.5) * 10;
+          var idx = (y * W + x) * 4;
+          var g = clamp(Math.round(v));
+          d[idx] = g; d[idx + 1] = g; d[idx + 2] = g; d[idx + 3] = 255;
+        }
+      }
+      srcCtx.putImageData(img, 0, 0);
+      baseImage = img;
+      uploaded = false;
+      drawSource();
+      process();
+    }
+
+    function drawSource() {
+      srcView.width = W; srcView.height = H;
+      srcViewCtx.putImageData(baseImage, 0, 0);
+    }
+
+    /* ===== 卷积辅助 ===== */
+    function conv(src, kernel, kw) {
+      var kw2 = Math.floor(kw / 2);
+      var out = new Uint8ClampedArray(src.length);
+      for (var y = 0; y < H; y++) {
+        for (var x = 0; x < W; x++) {
+          var r = 0, g = 0, b = 0;
+          for (var ky = 0; ky < kw; ky++) {
+            for (var kx = 0; kx < kw; kx++) {
+              var px = Math.min(W - 1, Math.max(0, x + kx - kw2));
+              var py = Math.min(H - 1, Math.max(0, y + ky - kw2));
+              var k = kernel[ky * kw + kx];
+              var i = (py * W + px) * 4;
+              r += src[i] * k; g += src[i + 1] * k; b += src[i + 2] * k;
+            }
+          }
+          var o = (y * W + x) * 4;
+          out[o] = r; out[o + 1] = g; out[o + 2] = b; out[o + 3] = 255;
+        }
+      }
+      return out;
+    }
+
+    function sobel(src) {
+      var out = new Uint8ClampedArray(src.length);
+      var gx = [-1, 0, 1, -2, 0, 2, -1, 0, 1];
+      var gy = [-1, -2, -1, 0, 0, 0, 1, 2, 1];
+      for (var y = 0; y < H; y++) {
+        for (var x = 0; x < W; x++) {
+          var sx = 0, sy = 0;
+          for (var ky = 0; ky < 3; ky++) {
+            for (var kx2 = 0; kx2 < 3; kx2++) {
+              var px = Math.min(W - 1, Math.max(0, x + kx2 - 1));
+              var py = Math.min(H - 1, Math.max(0, y + ky - 1));
+              var i = (py * W + px) * 4;
+              var gval = src[i];
+              sx += gval * gx[ky * 3 + kx2];
+              sy += gval * gy[ky * 3 + kx2];
+            }
+          }
+          var mag = Math.min(255, Math.sqrt(sx * sx + sy * sy) * 1.2);
+          var o = (y * W + x) * 4;
+          out[o] = mag; out[o + 1] = mag; out[o + 2] = mag; out[o + 3] = 255;
+        }
+      }
+      return out;
+    }
+
+    function heatMap(src) {
+      var out = new Uint8ClampedArray(src.length);
+      for (var i = 0; i < src.length; i += 4) {
+        var v = src[i] / 255;
+        var r, g, b;
+        if (v < 0.33) { r = 0; g = v / 0.33 * 160; b = 80 + v / 0.33 * 175; }
+        else if (v < 0.66) { r = (v - 0.33) / 0.33 * 255; g = 200 + (v - 0.33) / 0.33 * 55; b = 255 - (v - 0.33) / 0.33 * 255; }
+        else { r = 255; g = 255; b = (v - 0.66) / 0.34 * 255; }
+        out[i] = r; out[i + 1] = g; out[i + 2] = b; out[i + 3] = 255;
+      }
+      return out;
+    }
+
+    /* ===== 处理与统计 ===== */
+    function process() {
+      if (!baseImage) return;
+      var src = baseImage.data;
+      var out;
+      if (mode === 'blur') {
+        out = conv(src, [1 / 16, 2 / 16, 1 / 16, 2 / 16, 4 / 16, 2 / 16, 1 / 16, 2 / 16, 1 / 16], 3);
+      } else if (mode === 'sharpen') {
+        out = conv(src, [0, -1, 0, -1, 5, -1, 0, -1, 0], 3);
+      } else if (mode === 'sobel') {
+        out = sobel(src);
+      } else if (mode === 'threshold') {
+        out = new Uint8ClampedArray(src.length);
+        for (var i = 0; i < src.length; i += 4) {
+          var v = src[i] > 105 ? 255 : 0;
+          out[i] = v; out[i + 1] = v; out[i + 2] = v; out[i + 3] = 255;
+        }
+      } else if (mode === 'heat') {
+        out = heatMap(src);
+      } else {
+        out = new Uint8ClampedArray(src);
+      }
+
+      var img = new ImageData(new Uint8ClampedArray(out), W, H);
+      outView.width = W; outView.height = H;
+      outViewCtx.putImageData(img, 0, 0);
+      computeStats(out);
+    }
+
+    function computeStats(data) {
+      var n = W * H;
+      var sum = 0, sum2 = 0, edges = 0;
+      for (var i = 0; i < data.length; i += 4) {
+        var v = data[i];
+        sum += v; sum2 += v * v;
+      }
+      // 边缘密度：相邻像素灰度梯度超过阈值的比例
+      for (var y = 0; y < H - 1; y++) {
+        for (var x = 0; x < W - 1; x++) {
+          var idx = (y * W + x) * 4;
+          var gx = Math.abs(data[idx] - data[idx + 4]);
+          var gy = Math.abs(data[idx] - data[idx + W * 4]);
+          if (gx + gy > 48) edges++;
+        }
+      }
+      var mean = sum / n;
+      var variance = Math.max(0, sum2 / n - mean * mean);
+      elMean.textContent = mean.toFixed(1);
+      elStd.textContent = Math.sqrt(variance).toFixed(1);
+      elEdge.textContent = (edges / n * 100).toFixed(1) + '%';
+      elDim.textContent = W + '×' + H;
+    }
+
+    document.querySelectorAll('.modes button').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        mode = btn.dataset.mode;
+        document.querySelectorAll('.modes button').forEach(function (b) { b.classList.toggle('on', b === btn); });
+        process();
+      });
+    });
+
+    document.getElementById('fileInput').addEventListener('change', function (e) {
+      var file = e.target.files && e.target.files[0];
+      if (!file) return;
+      var url = URL.createObjectURL(file);
+      var im = new Image();
+      im.onload = function () {
+        // 等比缩放并居中裁切到 W×H
+        var scale = Math.max(W / im.width, H / im.height);
+        var dw = im.width * scale, dh = im.height * scale;
+        srcCtx.fillStyle = '#000';
+        srcCtx.fillRect(0, 0, W, H);
+        srcCtx.drawImage(im, (W - dw) / 2, (H - dh) / 2, dw, dh);
+        baseImage = srcCtx.getImageData(0, 0, W, H);
+        uploaded = true;
+        drawSource();
+        process();
+        URL.revokeObjectURL(url);
+      };
+      im.onerror = function () { URL.revokeObjectURL(url); };
+      im.src = url;
+    });
+
+    document.getElementById('resetBtn').addEventListener('click', function () {
+      mode = 'none';
+      document.querySelectorAll('.modes button').forEach(function (b) { b.classList.toggle('on', b.dataset.mode === 'none'); });
+      buildSynthetic();
+    });
+
+    buildSynthetic();
+  })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#04070d">
+  <meta name="referrer" content="no-referrer">
+  <title>EEG 频带分析 · EEG Band Lab</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #04070d;
+      --panel: rgba(8, 16, 28, 0.88);
+      --line: rgba(110, 190, 255, 0.15);
+      --line-strong: rgba(120, 205, 255, 0.34);
+      --text: #e8f3fb;
+      --muted: #93a9bd;
+      --quiet: #5f7488;
+      --ice: #6fc3ff;
+      --mint: #5ef2c9;
+      --amber: #f2c66d;
+      --mono: "Cascadia Code", "Consolas", ui-monospace, monospace;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; min-height: 100%; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, "Segoe UI", "Microsoft YaHei", sans-serif;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+      touch-action: manipulation;
+      background-image:
+        radial-gradient(1000px 560px at 80% -8%, rgba(94, 242, 201, 0.07), transparent 60%),
+        radial-gradient(800px 480px at 6% 2%, rgba(111, 195, 255, 0.08), transparent 62%),
+        linear-gradient(rgba(110, 190, 255, 0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(110, 190, 255, 0.04) 1px, transparent 1px);
+      background-size: auto, auto, 48px 48px, 48px 48px;
+      background-attachment: fixed;
+    }
+    .wrap {
+      max-width: 1060px;
+      margin: 0 auto;
+      padding: calc(26px + env(safe-area-inset-top)) calc(20px + env(safe-area-inset-right)) calc(36px + env(safe-area-inset-bottom)) calc(20px + env(safe-area-inset-left));
+    }
+    .back { display: inline-flex; align-items: center; gap: 7px; font-family: var(--mono); font-size: 11px; letter-spacing: 0.1em; color: var(--quiet); text-decoration: none; }
+    .back:hover { color: var(--mint); }
+    header { margin: 14px 0 20px; }
+    .eyebrow { display: inline-flex; align-items: center; gap: 9px; font-family: var(--mono); font-size: 11px; letter-spacing: 0.2em; color: var(--mint); text-transform: uppercase; }
+    .eyebrow::before { content: ''; width: 18px; height: 1px; background: var(--mint); opacity: 0.7; }
+    h1 { margin: 10px 0 6px; font-size: clamp(1.6rem, 3.4vw, 2.3rem); font-weight: 770; letter-spacing: -0.02em; }
+    .lead { margin: 0; max-width: 72ch; color: var(--muted); font-size: 14px; }
+
+    .panel { border: 1px solid var(--line); border-radius: 16px; background: var(--panel); box-shadow: inset 0 1px 0 rgba(210, 240, 255, 0.05), 0 14px 40px rgba(0, 4, 10, 0.5); padding: 18px 20px; }
+
+    .stage-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
+    .stage-head .label { font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.16em; color: var(--quiet); text-transform: uppercase; }
+    .live { display: inline-flex; align-items: center; gap: 6px; font-family: var(--mono); font-size: 10.5px; color: var(--mint); }
+    .live::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: var(--mint); box-shadow: 0 0 8px var(--mint); }
+
+    canvas { display: block; width: 100%; height: 300px; border: 1px solid var(--line); border-radius: 10px; background: #030710; }
+
+    .presets { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+    .presets button {
+      padding: 8px 14px; min-height: 40px;
+      border: 1px solid var(--line-strong); border-radius: 9px;
+      background: rgba(10, 20, 33, 0.85); color: var(--muted);
+      font: inherit; font-size: 12.5px; cursor: pointer;
+    }
+    .presets button.on { border-color: rgba(94, 242, 201, 0.6); background: rgba(94, 242, 201, 0.13); color: var(--mint); }
+
+    .bands { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; margin-top: 14px; }
+    .band { padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: rgba(6, 12, 21, 0.75); }
+    .band__name { display: flex; justify-content: space-between; font-family: var(--mono); font-size: 10px; letter-spacing: 0.1em; color: var(--quiet); }
+    .band__bar { height: 6px; margin: 8px 0 6px; border-radius: 3px; background: rgba(110, 190, 255, 0.1); overflow: hidden; }
+    .band__fill { height: 100%; width: 0; border-radius: 3px; }
+    .band__val { font-family: var(--mono); font-size: 12px; color: var(--ice); }
+
+    .stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 12px; }
+    .stat { padding: 12px 14px; border: 1px solid var(--line); border-radius: 10px; background: rgba(6, 12, 21, 0.75); }
+    .stat span { display: block; font-family: var(--mono); font-size: 9.5px; letter-spacing: 0.12em; color: var(--quiet); }
+    .stat strong { display: block; margin-top: 3px; font-family: var(--mono); font-size: 1.18rem; font-weight: 650; color: var(--mint); }
+
+    .note { margin-top: 18px; font-size: 12px; color: var(--quiet); }
+    .note b { color: var(--muted); font-weight: 600; }
+
+    footer { margin-top: 26px; padding-top: 14px; border-top: 1px solid var(--line); font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.08em; color: var(--quiet); display: flex; flex-wrap: wrap; gap: 8px 20px; justify-content: space-between; }
+    footer a { color: var(--muted); text-decoration: none; }
+    footer a:hover { color: var(--mint); }
+
+    @media (max-width: 760px) {
+      canvas { height: 240px; }
+      .bands { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .stats { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <a class="back" href="index.html">← 返回个人主页</a>
+
+    <header>
+      <span class="eyebrow">EEG Band Lab · 脑机接口方向</span>
+      <h1>EEG 频带分析仪</h1>
+      <p class="lead">五通道合成脑电的实时频带分析：δ（深睡）、θ（浅睡）、α（放松）、β（专注）、γ（认知负荷）。切换状态预设，观察主导频带与放松指数（α/β）如何变化——脑机接口与神经反馈研究的基础视角。</p>
+    </header>
+
+    <div class="panel">
+      <div class="stage-head">
+        <span class="label">EEG STREAM · 5 CH · 256 Hz · 6 s window</span>
+        <span class="live">LIVE SYNTHESIS</span>
+      </div>
+      <canvas id="scope"></canvas>
+
+      <div class="presets" role="group" aria-label="脑状态预设">
+        <button type="button" data-preset="focus">专注 · β</button>
+        <button type="button" data-preset="relax" class="on">放松 · α</button>
+        <button type="button" data-preset="light">浅睡 · θ</button>
+        <button type="button" data-preset="deep">深睡 · δ</button>
+      </div>
+
+      <div class="bands">
+        <div class="band"><div class="band__name"><span>δ DELTA</span><span>1–4 Hz</span></div><div class="band__bar"><div class="band__fill" id="fill-delta" style="background:#5aa2e8"></div></div><div class="band__val" id="val-delta">—</div></div>
+        <div class="band"><div class="band__name"><span>θ THETA</span><span>4–8 Hz</span></div><div class="band__bar"><div class="band__fill" id="fill-theta" style="background:#9b8cff"></div></div><div class="band__val" id="val-theta">—</div></div>
+        <div class="band"><div class="band__name"><span>α ALPHA</span><span>8–13 Hz</span></div><div class="band__bar"><div class="band__fill" id="fill-alpha" style="background:#5ef2c9"></div></div><div class="band__val" id="val-alpha">—</div></div>
+        <div class="band"><div class="band__name"><span>β BETA</span><span>13–30 Hz</span></div><div class="band__bar"><div class="band__fill" id="fill-beta" style="background:#f2c66d"></div></div><div class="band__val" id="val-beta">—</div></div>
+        <div class="band"><div class="band__name"><span>γ GAMMA</span><span>30–45 Hz</span></div><div class="band__bar"><div class="band__fill" id="fill-gamma" style="background:#ff7a9c"></div></div><div class="band__val" id="val-gamma">—</div></div>
+      </div>
+
+      <div class="stats">
+        <div class="stat"><span>DOMINANT BAND · 主导频带</span><strong id="sDom">—</strong></div>
+        <div class="stat"><span>RELAX INDEX · α/β 比</span><strong id="sRelax">—</strong></div>
+        <div class="stat"><span>CHANNEL SYNC · 通道同步</span><strong id="sSync">—</strong></div>
+      </div>
+    </div>
+
+    <p class="note"><b>说明：</b>波形由五个频带的正弦分量按预设权重叠加，并加入 1/f 漂移与噪声；频带能量用 Goertzel 算法在最近 512 个采样点上估计中心频率功率后归一化。真实 EEG 还涉及导联系统、伪迹去除与时空滤波；本页仅用于理解频带结构。</p>
+
+    <footer>
+      <span>EEG BAND LAB · 教学演示 · 数据不离开浏览器</span>
+      <span><a href="index.html">返回主页</a></span>
+    </footer>
+  </div>
+
+  <script>
+  (function () {
+    'use strict';
+
+    var canvas = document.getElementById('scope');
+    var ctx = canvas.getContext('2d');
+    var FS = 256;
+    var WINDOW = 6;
+    var NCH = 5;
+    var CH_COLORS = ['rgba(111,195,255,0.85)', 'rgba(94,242,201,0.8)', 'rgba(155,140,255,0.8)', 'rgba(242,198,109,0.8)', 'rgba(255,122,156,0.75)'];
+
+    var BANDS = [
+      { key: 'delta', name: 'δ DELTA', center: 2.5 },
+      { key: 'theta', name: 'θ THETA', center: 6.0 },
+      { key: 'alpha', name: 'α ALPHA', center: 10.0 },
+      { key: 'beta', name: 'β BETA', center: 20.0 },
+      { key: 'gamma', name: 'γ GAMMA', center: 38.0 }
+    ];
+
+    var PRESETS = {
+      focus: { delta: 0.15, theta: 0.25, alpha: 0.35, beta: 1.0, gamma: 0.45, label: '专注 · 清醒警觉' },
+      relax: { delta: 0.15, theta: 0.3, alpha: 1.0, beta: 0.4, gamma: 0.2, label: '放松 · α 节律' },
+      light: { delta: 0.3, theta: 1.0, alpha: 0.45, beta: 0.2, gamma: 0.1, label: '浅睡 · θ 优势' },
+      deep: { delta: 1.0, theta: 0.5, alpha: 0.15, beta: 0.1, gamma: 0.05, label: '深睡 · δ 慢波' }
+    };
+
+    var preset = 'relax';
+    var weights = Object.assign({}, PRESETS[preset]);
+    var chans = [];
+    for (var c = 0; c < NCH; c++) chans.push([]);
+    var t = 0, lastFrame = 0, lastStats = 0;
+
+    var elDom = document.getElementById('sDom');
+    var elRelax = document.getElementById('sRelax');
+    var elSync = document.getElementById('sSync');
+
+    function sampleValue(ch, time) {
+      var drift = 0.06 * Math.sin(time * Math.PI * 0.5 + ch);
+      var v = 0;
+      for (var b = 0; b < 5; b++) {
+        var band = BANDS[b];
+        var w = weights[band.key];
+        var phase = ch * 1.7 + b * 0.9;
+        v += w * Math.sin(2 * Math.PI * band.center * time + phase);
+      }
+      v *= 0.45;
+      v += drift + (Math.random() - 0.5) * 0.08;
+      return v;
+    }
+
+    function goertzel(samples, freq) {
+      var w = 2 * Math.PI * freq / FS;
+      var coeff = 2 * Math.cos(w);
+      var s0 = 0, s1 = 0, s2 = 0;
+      for (var i = 0; i < samples.length; i++) {
+        s0 = samples[i] + coeff * s1 - s2;
+        s2 = s1; s1 = s0;
+      }
+      return s1 * s1 + s2 * s2 - coeff * s1 * s2;
+    }
+
+    function updateStats() {
+      var ch1 = chans[0];
+      var win = ch1.slice(-512);
+      if (win.length < 128) return;
+      var powers = BANDS.map(function (b) { return Math.max(0.0001, goertzel(win, b.center)); });
+      var total = powers.reduce(function (a, b) { return a + b; }, 0);
+      var dominant = 0;
+      for (var i = 0; i < BANDS.length; i++) {
+        var pct = Math.round(powers[i] / total * 100);
+        document.getElementById('fill-' + BANDS[i].key).style.width = Math.min(100, pct) + '%';
+        document.getElementById('val-' + BANDS[i].key).textContent = pct + '%';
+        if (powers[i] > powers[dominant]) dominant = i;
+      }
+      var alphaPct = powers[2];
+      var betaPct = powers[3];
+      elDom.textContent = BANDS[dominant].name + ' · ' + PRESETS[preset].label.split(' · ')[0];
+      elRelax.textContent = (alphaPct / Math.max(0.0001, betaPct)).toFixed(2);
+      // 通道同步：相邻通道归一化互相关的粗略均值
+      var sync = 0;
+      for (var k = 1; k < NCH; k++) {
+        var a = chans[k - 1].slice(-256), b = chans[k].slice(-256);
+        var n = Math.min(a.length, b.length);
+        if (n < 64) continue;
+        var dot = 0, na = 0, nb = 0;
+        for (var j = 0; j < n; j++) { dot += a[j] * b[j]; na += a[j] * a[j]; nb += b[j] * b[j]; }
+        sync += Math.abs(dot) / Math.max(1e-9, Math.sqrt(na * nb));
+      }
+      elSync.textContent = Math.round(sync / (NCH - 1) * 100) + '%';
+    }
+
+    function draw(now) {
+      var dpr = window.devicePixelRatio || 1;
+      var w = canvas.clientWidth, h = canvas.clientHeight;
+      if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
+        canvas.width = Math.round(w * dpr);
+        canvas.height = Math.round(h * dpr);
+      }
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, w, h);
+
+      // 网格
+      ctx.strokeStyle = 'rgba(110,190,255,0.07)';
+      ctx.lineWidth = 1;
+      var step = 40;
+      for (var x = 0; x < w; x += step) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke(); }
+      for (var y = 0; y < h; y += step) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke(); }
+
+      if (!lastFrame) lastFrame = now;
+      var dt = Math.min(0.05, (now - lastFrame) / 1000);
+      lastFrame = now;
+      t += dt;
+
+      var need = Math.round(dt * FS);
+      var scale = Math.max(36, h / NCH);
+      for (var ch = 0; ch < NCH; ch++) {
+        for (var i = 0; i < need; i++) {
+          var tn = t - dt + (i + 1) / FS;
+          chans[ch].push(sampleValue(ch, tn));
+        }
+        var cutoff = Math.round((t - WINDOW - 1) * FS);
+        while (chans[ch].length > (WINDOW + 1) * FS + 4) chans[ch].shift();
+      }
+
+      // 通道波形
+      var t0 = t - WINDOW;
+      for (var ch2 = 0; ch2 < NCH; ch2++) {
+        var baseY = scale * (ch2 + 0.5);
+        ctx.strokeStyle = CH_COLORS[ch2];
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        var arr = chans[ch2];
+        var len = arr.length;
+        var started = false;
+        for (var j = 0; j < len; j++) {
+          var chunkT = t - (len - 1 - j) / FS;
+          if (chunkT < t0) continue;
+          var px = (chunkT - t0) / WINDOW * w;
+          var py = baseY - arr[j] * (scale * 0.34);
+          if (!started) { ctx.moveTo(px, py); started = true; } else { ctx.lineTo(px, py); }
+        }
+        ctx.stroke();
+
+        ctx.fillStyle = 'rgba(95,116,136,0.75)';
+        ctx.font = '9px Consolas, monospace';
+        ctx.fillText('CH' + (ch2 + 1), 6, baseY - scale * 0.3);
+      }
+
+      if (now - lastStats > 800) {
+        lastStats = now;
+        updateStats();
+      }
+      requestAnimationFrame(draw);
+    }
+
+    document.querySelectorAll('.presets button').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        preset = btn.dataset.preset;
+        weights = Object.assign({}, PRESETS[preset]);
+        document.querySelectorAll('.presets button').forEach(function (b) { b.classList.toggle('on', b === btn); });
+      });
+    });
+
+    /* 预填充 2 秒历史采样，打开即见波形与频带能量 */
+    (function prime() {
+      for (var ch = 0; ch < NCH; ch++) {
+        for (var tn = -2; tn < 0; tn += 1 / FS) {
+          chans[ch].push(sampleValue(ch, tn));
+        }
+      }
+      updateStats();
+    })();
+
+    requestAnimationFrame(draw);
+  })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#05080c">
+  <meta name="referrer" content="no-referrer">
+  <title>轨迹模拟器 · motor-cog-probe</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #05080c;
+      --panel: rgba(13, 20, 28, 0.85);
+      --line: rgba(140, 182, 212, 0.16);
+      --line-strong: rgba(150, 196, 226, 0.3);
+      --text: #eaf2f8;
+      --muted: #9db1c0;
+      --quiet: #6a7f8e;
+      --accent: #35e0a6;
+      --amber: #f2c66d;
+      --blue: #5aa2e8;
+    }
+
+    * { box-sizing: border-box; }
+    html, body { margin: 0; min-height: 100%; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+      touch-action: manipulation;
+      background-image:
+        radial-gradient(900px 520px at 50% -10%, rgba(53, 224, 166, 0.06), transparent 65%),
+        linear-gradient(rgba(126, 168, 198, 0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(126, 168, 198, 0.04) 1px, transparent 1px);
+      background-size: auto, 44px 44px, 44px 44px;
+    }
+
+    main { max-width: 880px; margin: 0 auto; padding: calc(56px + env(safe-area-inset-top)) calc(20px + env(safe-area-inset-right)) calc(40px + env(safe-area-inset-bottom)) calc(20px + env(safe-area-inset-left)); }
+
+    .eyebrow { color: var(--accent); font-size: 12px; font-weight: 650; letter-spacing: 0.16em; text-transform: uppercase; margin: 0 0 10px; }
+    h1 { margin: 0 0 8px; font-size: clamp(1.7rem, 3.8vw, 2.3rem); font-weight: 750; letter-spacing: -0.02em; }
+    .lead { margin: 0 0 26px; max-width: 62ch; color: var(--muted); font-size: 14.5px; }
+
+    .tabs { display: flex; gap: 10px; margin-bottom: 18px; }
+    .tabs button { padding: 10px 20px; min-height: 44px; border: 1px solid var(--line-strong); border-radius: 12px; background: rgba(10, 16, 23, 0.8); color: var(--muted); font: inherit; font-size: 14px; font-weight: 650; cursor: pointer; }
+    .tabs button.active { color: var(--accent); border-color: rgba(53, 224, 166, 0.55); }
+
+    section { display: none; padding: 20px 22px; border: 1px solid var(--line); border-radius: 16px; background: var(--panel); }
+    section.active { display: block; }
+    section h2 { margin: 0 0 4px; font-size: 1.05rem; font-weight: 700; }
+    section p.desc { margin: 0 0 14px; color: var(--muted); font-size: 12.5px; }
+
+    .sim-stage { position: relative; width: 100%; height: 340px; border: 1px solid var(--line); border-radius: 12px; background: rgba(5, 9, 14, 0.7); overflow: hidden; touch-action: none; }
+
+    .dot { position: absolute; border-radius: 50%; transform: translate(-50%, -50%); }
+    .dot.start { background: var(--amber); box-shadow: 0 0 18px rgba(242, 198, 109, 0.4); }
+    .dot.target { background: var(--accent); box-shadow: 0 0 20px rgba(53, 224, 166, 0.4); }
+    .dot.track { background: rgba(90, 162, 232, 0.9); box-shadow: 0 0 16px rgba(90, 162, 232, 0.4); }
+    .dot.cursor { background: var(--text); width: 10px; height: 10px; }
+
+    .readout { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-top: 14px; }
+    .readout div { padding: 10px 14px; border: 1px solid var(--line); border-radius: 10px; background: rgba(5, 9, 14, 0.6); }
+    .readout span { display: block; color: var(--quiet); font-size: 11px; letter-spacing: 0.05em; }
+    .readout strong { display: block; margin-top: 3px; font-size: 1.15rem; font-weight: 750; color: var(--accent); font-variant-numeric: tabular-nums; }
+
+    .controls { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; align-items: center; }
+    .controls label { color: var(--muted); font-size: 13px; }
+    .controls select { min-height: 38px; padding: 6px 10px; border: 1px solid var(--line); border-radius: 10px; background: rgba(5, 9, 14, 0.85); color: var(--text); font: inherit; font-size: 15px; }
+    .controls button { padding: 8px 18px; min-height: 40px; border: 1px solid var(--line-strong); border-radius: 10px; background: rgba(10, 16, 23, 0.85); color: var(--text); font: inherit; font-size: 13.5px; font-weight: 600; cursor: pointer; }
+    .controls button:hover { border-color: var(--accent); }
+
+    .fit-note { margin-top: 12px; color: var(--quiet); font-size: 12px; }
+    .fit-note em { color: var(--amber); font-style: normal; font-variant-numeric: tabular-nums; }
+
+    footer { margin-top: 26px; padding-top: 16px; border-top: 1px solid var(--line); color: var(--quiet); font-size: 12px; }
+    footer a { color: var(--muted); text-decoration: none; border-bottom: 1px solid var(--line); }
+
+    @media (max-width: 560px) {
+      main { padding-top: calc(36px + env(safe-area-inset-top)); }
+      .sim-stage { height: 280px; }
+      .readout { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <p class="eyebrow">motor-cog-probe · 附属工具</p>
+    <h1>轨迹模拟器</h1>
+    <p class="lead">两个交互式教学模拟：体验 Fitts 定律的"距离越远、目标越小，运动时间越长"，以及持续追踪任务的误差来源。与实验端使用同一套视觉语言。</p>
+
+    <div class="tabs" role="tablist">
+      <button type="button" id="tabFitts" class="active">Fitts 定律模拟</button>
+      <button type="button" id="tabTracking">追踪模拟</button>
+    </div>
+
+    <section id="fittsPanel" class="active">
+      <h2>Fitts 定律：MT = a + b·log2(A/W + 1)</h2>
+      <p class="desc">点击琥珀色起点，翡翠色目标随机出现在左右一侧；尽快点击目标。系统按当前 A/W 条件实时计算难度指数 ID 与吞吐量 TP。</p>
+      <div class="sim-stage" id="fittsStage">
+        <div class="dot start" id="simStart"></div>
+        <div class="dot target" id="simTarget"></div>
+        <div class="dot cursor" id="simCursor" hidden></div>
+      </div>
+      <div class="readout">
+        <div><span>难度指数 ID</span><strong id="roId">—</strong></div>
+        <div><span>运动时间 MT</span><strong id="roMt">—</strong></div>
+        <div><span>吞吐量 TP</span><strong id="roTp">—</strong></div>
+        <div><span>完成试次</span><strong id="roCount">0</strong></div>
+      </div>
+      <div class="controls">
+        <label>距离 A
+          <select id="fittsA">
+            <option value="240">240 px</option>
+            <option value="420" selected>420 px</option>
+            <option value="600">600 px</option>
+          </select>
+        </label>
+        <label>宽度 W
+          <select id="fittsW">
+            <option value="36">36 px</option>
+            <option value="64" selected>64 px</option>
+            <option value="100">100 px</option>
+          </select>
+        </label>
+        <button type="button" id="fittsReset">重置记录</button>
+      </div>
+      <p class="fit-note" id="fitNote">完成 ≥2 个不同 ID 条件的点击后，这里会实时拟合 MT–ID 回归线（斜率 b 与截距 a）。</p>
+    </section>
+
+    <section id="trackingPanel">
+      <h2>持续追踪模拟</h2>
+      <p class="desc">翡翠色目标沿 Lissajous 曲线运动（周期可调）。用鼠标或手指带动蓝色光标贴近目标，观察"目标内时间占比"与"平均误差"如何随周期变化。</p>
+      <div class="sim-stage" id="trackStage">
+        <div class="dot track" id="trackTarget"></div>
+        <div class="dot cursor" id="trackCursor"></div>
+      </div>
+      <div class="readout">
+        <div><span>目标内占比</span><strong id="roInTarget">—</strong></div>
+        <div><span>平均误差</span><strong id="roMeanErr">—</strong></div>
+        <div><span>峰值速度</span><strong id="roPeakV">—</strong></div>
+        <div><span>已追踪</span><strong id="roElapsed">0 s</strong></div>
+      </div>
+      <div class="controls">
+        <label>周期
+          <select id="trackPeriod">
+            <option value="10000">10 s（慢）</option>
+            <option value="6000" selected>6 s（标准）</option>
+            <option value="3500">3.5 s（快）</option>
+          </select>
+        </label>
+        <button type="button" id="trackToggle">开始 / 重置</button>
+      </div>
+    </section>
+
+    <footer>
+      <p>教学演示用途——模拟器不采集正式实验数据。<a href="../index.html">返回项目入口</a> · 完全离线 · 无外部资源</p>
+    </footer>
+  </main>
+
+  <script>
+  (function () {
+    'use strict';
+
+    /* ---- 模式切换（无动画过渡，直接切换显示） ---- */
+    var tabFitts = document.getElementById('tabFitts');
+    var tabTracking = document.getElementById('tabTracking');
+    var fittsPanel = document.getElementById('fittsPanel');
+    var trackingPanel = document.getElementById('trackingPanel');
+
+    function showPanel(showFitts) {
+      tabFitts.classList.toggle('active', showFitts);
+      tabTracking.classList.toggle('active', !showFitts);
+      fittsPanel.classList.toggle('active', showFitts);
+      trackingPanel.classList.toggle('active', !showFitts);
+      if (showFitts) placeFittsStart(); else resetTracking();
+    }
+    tabFitts.addEventListener('click', function () { showPanel(true); });
+    tabTracking.addEventListener('click', function () { showPanel(false); });
+
+    /* ---- Fitts 模拟 ---- */
+    var fittsStage = document.getElementById('fittsStage');
+    var simStart = document.getElementById('simStart');
+    var simTarget = document.getElementById('simTarget');
+    var roId = document.getElementById('roId');
+    var roMt = document.getElementById('roMt');
+    var roTp = document.getElementById('roTp');
+    var roCount = document.getElementById('roCount');
+    var fitNote = document.getElementById('fitNote');
+    var fittsA = document.getElementById('fittsA');
+    var fittsW = document.getElementById('fittsW');
+    var fittsReset = document.getElementById('fittsReset');
+
+    var START_R = 24;
+    var fittsState = 'start';       // start（等起点）| target（等目标）
+    var targetAt = 0;
+    var records = [];               // { id, mt }
+    var targetCenter = null;
+
+    function placeFittsStart() {
+      var rect = fittsStage.getBoundingClientRect();
+      simStart.style.width = (START_R * 2) + 'px';
+      simStart.style.height = (START_R * 2) + 'px';
+      simStart.style.left = (rect.width / 2) + 'px';
+      simStart.style.top = (rect.height - START_R - 18) + 'px';
+      simTarget.style.width = '0';
+      simTarget.style.height = '0';
+      fittsState = 'start';
+      targetCenter = null;
+    }
+
+    function spawnTarget() {
+      var rect = fittsStage.getBoundingClientRect();
+      var A = Number(fittsA.value);
+      var W = Number(fittsW.value);
+      var side = Math.random() < 0.5 ? -1 : 1;
+      var cx = rect.width / 2 + side * (A / 2);
+      var cy = 26 + Math.random() * (rect.height * 0.42);
+      var marginX = W / 2 + 8;
+      if (cx < marginX) cx = marginX;
+      if (cx > rect.width - marginX) cx = rect.width - marginX;
+      simTarget.style.width = W + 'px';
+      simTarget.style.height = W + 'px';
+      simTarget.style.left = cx + 'px';
+      simTarget.style.top = cy + 'px';
+      targetCenter = { x: cx, y: cy, r: W / 2 };
+      targetAt = performance.now();
+      fittsState = 'target';
+      var id = Math.log2(A / W + 1);
+      roId.textContent = id.toFixed(2) + ' bit';
+    }
+
+    function hitFitts(event) {
+      var rect = fittsStage.getBoundingClientRect();
+      var x = event.clientX - rect.left;
+      var y = event.clientY - rect.top;
+      if (fittsState === 'start') {
+        var s = simStart.getBoundingClientRect();
+        var dx = x - (s.left + s.width / 2 - rect.left);
+        var dy = y - (s.top + s.height / 2 - rect.top);
+        if (dx * dx + dy * dy > START_R * START_R) return;
+        simTarget.style.width = '0';
+        simTarget.style.height = '0';
+        spawnTarget();
+        return;
+      }
+      if (fittsState === 'target' && targetCenter) {
+        var dx2 = x - targetCenter.x;
+        var dy2 = y - targetCenter.y;
+        if (dx2 * dx2 + dy2 * dy2 > targetCenter.r * targetCenter.r) return;
+        var mt = Math.max(1, Math.round(performance.now() - targetAt));
+        var A = Number(fittsA.value);
+        var W = Number(fittsW.value);
+        var id = Math.log2(A / W + 1);
+        records.push({ id: id, mt: mt });
+        roMt.textContent = mt + ' ms';
+        roCount.textContent = String(records.length);
+        roTp.textContent = (id / (mt / 1000)).toFixed(2) + ' bit/s';
+        simTarget.style.width = '0';
+        simTarget.style.height = '0';
+        fittsState = 'start';
+        updateFit();
+        placeFittsStart();
+      }
+    }
+    fittsStage.addEventListener('pointerdown', hitFitts);
+
+    function updateFit() {
+      // 至少覆盖 2 个不同 ID 条件才拟合：MT = a + b·ID 的最小二乘解。
+      var byId = {};
+      records.forEach(function (r) { byId[r.id] = (byId[r.id] || []).concat(r.mt); });
+      var ids = Object.keys(byId).map(Number);
+      if (ids.length < 2) return;
+      var points = [];
+      ids.forEach(function (id) {
+        var list = byId[id];
+        var sum = 0;
+        list.forEach(function (mt) { sum += mt; });
+        points.push({ id: id, mt: sum / list.length });
+      });
+      var n = points.length;
+      var sx = 0, sy = 0, sxx = 0, sxy = 0;
+      points.forEach(function (p) {
+        sx += p.id; sy += p.mt; sxx += p.id * p.id; sxy += p.id * p.mt;
+      });
+      var b = (n * sxy - sx * sy) / Math.max(1e-9, n * sxx - sx * sx);
+      var a = (sy - b * sx) / n;
+      fitNote.innerHTML = '当前拟合：MT = <em>' + Math.round(a) + ' ms</em> + <em>' + b.toFixed(0) +
+        ' ms/bit</em> × ID（' + n + ' 个条件，' + records.length + ' 次点击）。Fitts 定律预测：ID 每增加 1 bit，MT 约增加 ' + b.toFixed(0) + ' ms。';
+    }
+
+    fittsReset.addEventListener('click', function () {
+      records = [];
+      roMt.textContent = '—';
+      roTp.textContent = '—';
+      roCount.textContent = '0';
+      roId.textContent = '—';
+      fitNote.textContent = '完成 ≥2 个不同 ID 条件的点击后，这里会实时拟合 MT–ID 回归线（斜率 b 与截距 a）。';
+      placeFittsStart();
+    });
+    fittsA.addEventListener('change', placeFittsStart);
+    fittsW.addEventListener('change', placeFittsStart);
+
+    /* ---- 追踪模拟 ---- */
+    var trackStage = document.getElementById('trackStage');
+    var trackTarget = document.getElementById('trackTarget');
+    var trackCursor = document.getElementById('trackCursor');
+    var roInTarget = document.getElementById('roInTarget');
+    var roMeanErr = document.getElementById('roMeanErr');
+    var roPeakV = document.getElementById('roPeakV');
+    var roElapsed = document.getElementById('roElapsed');
+    var trackPeriod = document.getElementById('trackPeriod');
+    var trackToggle = document.getElementById('trackToggle');
+
+    var TRACK_R = 28;
+    var tracking = false;
+    var trackStartAt = 0;
+    var samples = [];               // { t, err }
+    var cursorPos = { x: 0, y: 0 };
+    var lastPos = null;
+    var peakV = 0;
+    var lastFrameAt = 0;
+    var lastSampleAt = 0;
+
+    function lissajous(t, period, rect) {
+      // 与实验端一致的 Lissajous 路径：X 三倍频、Y 两倍频，留出边距。
+      var phase = t / period * Math.PI * 2;
+      var mx = rect.width * 0.14, my = rect.height * 0.18;
+      return {
+        x: rect.width / 2 + Math.sin(phase) * (rect.width / 2 - mx) * Math.cos(phase * 1.5) * 0.9,
+        y: rect.height / 2 + Math.sin(phase * 2) * (rect.height / 2 - my)
+      };
+    }
+
+    function resetTracking() {
+      tracking = false;
+      samples = [];
+      peakV = 0;
+      lastPos = null;
+      roInTarget.textContent = '—';
+      roMeanErr.textContent = '—';
+      roPeakV.textContent = '—';
+      roElapsed.textContent = '0 s';
+      var rect = trackStage.getBoundingClientRect();
+      cursorPos = { x: rect.width / 2, y: rect.height / 2 };
+      trackCursor.style.left = cursorPos.x + 'px';
+      trackCursor.style.top = cursorPos.y + 'px';
+      trackTarget.style.width = '0';
+      trackTarget.style.height = '0';
+    }
+
+    trackToggle.addEventListener('click', function () {
+      if (!tracking) {
+        tracking = true;
+        trackStartAt = performance.now();
+        lastFrameAt = trackStartAt;
+        lastSampleAt = 0;
+        samples = [];
+        peakV = 0;
+        lastPos = null;
+        var rect = trackStage.getBoundingClientRect();
+        cursorPos = { x: rect.width / 2, y: rect.height / 2 };
+      } else {
+        resetTracking();
+        return;
+      }
+    });
+
+    trackStage.addEventListener('pointermove', function (event) {
+      var rect = trackStage.getBoundingClientRect();
+      cursorPos = { x: event.clientX - rect.left, y: event.clientY - rect.top };
+      trackCursor.style.left = cursorPos.x + 'px';
+      trackCursor.style.top = cursorPos.y + 'px';
+    }, { passive: true });
+
+    function trackFrame(now) {
+      if (!tracking) return;
+      var rect = trackStage.getBoundingClientRect();
+      var period = Number(trackPeriod.value);
+      var elapsed = now - trackStartAt;
+      var target = lissajous(elapsed, period, rect);
+      trackTarget.style.width = (TRACK_R * 2) + 'px';
+      trackTarget.style.height = (TRACK_R * 2) + 'px';
+      trackTarget.style.left = target.x + 'px';
+      trackTarget.style.top = target.y + 'px';
+
+      var err = Math.hypot(cursorPos.x - target.x, cursorPos.y - target.y);
+      if (lastPos) {
+        var dt = Math.max(1, now - lastFrameAt);
+        var v = Math.hypot(target.x - lastPos.x, target.y - lastPos.y) / dt * 1000;
+        if (v > peakV) peakV = v;
+      }
+      lastPos = { x: target.x, y: target.y };
+      lastFrameAt = now;
+      if (elapsed - lastSampleAt >= 50) {
+        samples.push({ err: err });
+        lastSampleAt = elapsed;
+      }
+      var inTarget = samples.filter(function (s) { return s.err <= TRACK_R; }).length;
+      if (samples.length) {
+        roInTarget.textContent = Math.round(inTarget / samples.length * 100) + '%';
+        var sum = 0;
+        samples.forEach(function (s) { sum += s.err; });
+        roMeanErr.textContent = Math.round(sum / samples.length) + ' px';
+        roPeakV.textContent = Math.round(peakV) + ' px/s';
+        roElapsed.textContent = (elapsed / 1000).toFixed(1) + ' s';
+      }
+      requestAnimationFrame(trackFrame);
+    }
+
+    /* ---- 启动 ---- */
+    window.addEventListener('resize', function () {
+      placeFittsStart();
+      if (!tracking) resetTracking();
+    });
+    placeFittsStart();
+    resetTracking();
+    requestAnimationFrame(trackFrame);
+  })();
+  </script>
+</body>
+</html>
