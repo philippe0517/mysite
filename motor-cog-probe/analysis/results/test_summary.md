@@ -4,13 +4,16 @@
 >
 > 2026-12-01 界面 v2 修订补充：新增 `scripts/test_units.py`（分析端单元测试 **14/14** 通过）与 `scripts/test_frontend_logic.py`（前端逻辑测试 **11/11** 通过，嵌入式 JS 引擎执行真实前端代码；依赖可选的 `py-mini-racer`）。两项测试随仓库分发、可重复执行。
 
+> 2026-12-02 PWA 与展示页修订补充：自检扩充至 **18/18**（新增 SW 离线约束、PWA manifest 有效性、实验端注册挂载 3 项）；新增 `scripts/test_showcase.py`（展示页测试 **11/11** 通过：simulator 内嵌 JS 语法、Lissajous 路径数学与周期、Fitts 最小二乘拟合、portfolio 静态完整性；依赖可选的 `esprima`/`py-mini-racer`）。实验端新增 PWA（`manifest.json` + `sw.js` cache-first 离线缓存），CI 工作流 `.github/workflows/ci.yml` 自动运行全部四套质量门。
+
 ## 3.1 新增测试明细（2026-12-01）
 
 | 脚本 | 项数 | 覆盖 |
 |---|---:|---|
 | `scripts/test_units.py` | **14/14** | Fitts 条件名解析（含非法输入拒绝）、斜率拟合（含 NaN 掩码与退化输入）、单条件 Fitts R² 未定义、落空/超短试次剔除、绘图端条件名校验、分类指标、Cohen's d、直线轨迹指标、退化轨迹跳过、21 项特征清单 |
 | `scripts/test_frontend_logic.py` | **11/11** | CSV 公式注入防护、数值列不转义、轨迹批量写入、存储可用性探测、`mcp_` 前缀清理、单条件 Fitts R² 为 null、双条件 R² 数值、浏览器内核标签（Gecko/Chromium/WebKit/未知） |
-| `scripts/selfcheck.py` | **15/15** | 文件齐全、离线约束、本地资源、CSV 表头、合成数据、data_version、数据规模、300 dpi 图表、特征数量、AUC 范围、CSV 注入防护、无完整 UA、批量轨迹写入、中断处理、全屏 helper 去重 |
+| `scripts/selfcheck.py` | **18/18** | 文件齐全、离线约束、本地资源、SW 离线约束、PWA manifest、注册挂载、CSV 表头、合成数据、data_version、数据规模、300 dpi 图表、特征数量、AUC 范围、CSV 注入防护、无完整 UA、批量轨迹写入、中断处理、全屏 helper 去重 |
+| `scripts/test_showcase.py` | **11/11** | simulator 内嵌 JS 语法（esprima）、无外链/定时器、Lissajous 轨迹界内与周期（y 以 period、x 以 2×period）、Fitts 最小二乘拟合（斜率/截距）、portfolio 零 JS/零外链/charset/viewport/本地链接目标存在 |
 
 运行日期：2026-11-17。所有测试由助手在本地自动化完成，没有要求用户提供数据或手工操作。
 

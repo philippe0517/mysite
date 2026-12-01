@@ -1,0 +1,26 @@
+{
+  "name": "认知-运动功能量化原型 · motor-cog-probe",
+  "short_name": "motor-cog-probe",
+  "description": "浏览器端认知-运动行为量化实验：反应时、Go/No-Go、指向精度、Fitts 指向、持续追踪、Stroop 与 2-back。数据只保存在本机浏览器。",
+  "lang": "zh-CN",
+  "start_url": "index.html",
+  "scope": ".",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#05080c",
+  "theme_color": "#05080c",
+  "icons": [
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

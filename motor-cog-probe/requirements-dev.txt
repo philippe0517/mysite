@@ -1,0 +1,5 @@
+# Test-only dependencies for motor-cog-probe (CI).
+# Analysis pipeline dependencies live in analysis/requirements.txt.
+# Frontend logic tests (embedded JS engine) and JS syntax parsing
+py-mini-racer>=0.12
+esprima>=4.0

@@ -216,7 +216,7 @@ python analysis/src/run_all.py
 | 指向命中率均值 | 0.982 |
 | 追踪目标内时间比例均值 | 0.999 |
 | 追踪平均滞后均值 | −2.5 ms |
-| 自动审计 | 2026-12-01 静态/数据自检 15/15、分析端单元测试 14/14、前端逻辑测试 11/11；历史 E2E 99/99、Phase 2/3 27/27、自检 60/60（原始脚本未随仓库分发，待复核） |
+| 自动审计 | 2026-12-02 静态/数据自检 18/18、分析端单元测试 14/14、前端逻辑测试 11/11、展示页测试 11/11；历史 E2E 99/99、Phase 2/3 27/27、自检 60/60（原始脚本未随仓库分发，待复核） |
 
 这些数字来自仿真数据，仅用于验证管线和报告模板；不能外推为真实人群的效应量，也不能作为临床证据。
 
@@ -248,11 +248,14 @@ python analysis/src/run_all.py
 ### 5.1 可复现性与测试
 
 - 合成数据两次独立生成的四张 CSV SHA-256 一致（`--seed 42`，结果见 `analysis/results/analysis_selftest.md`）。
-- 当前仓库提供可重复执行的静态/数据自检：`python scripts/selfcheck.py`（15 项），检查离线约束、CSV 导出头、合成数据来源、300 dpi 图表、分析结果范围与前端 helper 去重。
+- 当前仓库提供可重复执行的静态/数据自检：`python scripts/selfcheck.py`（18 项），检查离线约束、CSV 导出头、合成数据来源、300 dpi 图表、分析结果范围、前端 helper 去重与 PWA（manifest/SW cache-first）约束。
 - 结果仪表盘：`python analysis/src/make_dashboard.py` 读取 `model_summary.json` 与 `features.csv`，生成单文件交互页 `analysis/results/dashboard.html`（数据内嵌、零外部资源、无动画）。
 - 附属页面：`portfolio/index.html`（作品集）与 `simulator/index.html`（Fitts 定律与追踪的教学模拟器），均为离线单文件；入口页（根 `index.html`）提供 6 张可点击卡片导航。
+- PWA 离线实验：实验端（`web/`）提供 `manifest.json` 与 `sw.js`（cache-first、版本化缓存、仅同源资产），可安装到桌面/主屏并在离线状态下完整运行；修改前端资产后需递增 `sw.js` 中的 `CACHE` 版本号。
 - 分析端单元测试：`python scripts/test_units.py`（14 项），覆盖条件名解析、斜率拟合、Fitts 统计、轨迹指标、分类指标、Cohen's d 与特征清单。
 - 前端逻辑测试：`python scripts/test_frontend_logic.py`（11 项），在嵌入式 JS 引擎中执行真实前端代码，覆盖 CSV 注入防护、轨迹批量写入、存储清理、单条件 Fitts R² 与内核标签；依赖 `py-mini-racer`（可选，未安装则跳过）。
+- 展示页测试：`python scripts/test_showcase.py`（11 项），覆盖 simulator 内嵌 JS 语法与数学逻辑（Lissajous 路径周期、Fitts 最小二乘拟合）与 portfolio 静态完整性（零 JS、零外链、本地链接目标存在）；依赖 `esprima`/`py-mini-racer`（可选，未安装则跳过）。
+- CI：`.github/workflows/ci.yml` 在每次 push/PR 时自动运行全部四套质量门（selfcheck、单元测试、前端逻辑测试、展示页测试），Python 3.12/3.13 双版本矩阵；依赖见 `requirements-dev.txt`。
 - 历史记录：2026-11-17 曾完成前端全链路 E2E **99/99**、Phase 2/3 种子验收 **27/27**、数据/分析/静态/图表自检 **60/60**。这些数字来自当时的自动化脚本与证据目录；本次修订未包含原始 E2E 脚本，因此不把历史数字当作本次修订的实测结果。
 - 最终报告：[final_report.md](analysis/results/final_report.md)。
 - 报告模板：[report_template.md](report_template.md)。
@@ -278,6 +281,7 @@ python analysis/src/run_all.py
 - **2026-12-01 / 扩展**：新增两项实验任务——Stroop 色词干扰（30 正式）与 2-back 工作记忆（24 正式），完整接入任务序列、准备页、进度、结果页与触屏/键盘响应，试次沿用 trials.csv 列结构，既有 21 项特征与主管线不变；新增结果仪表盘生成器（analysis/src/make_dashboard.py → dashboard.html，内嵌数据、零外部资源）；新增附属单文件页面 portfolio/（作品集）与 simulator/（Fitts/追踪教学模拟器）；根入口页扩展为 6 张导航卡片。
 - **2026-12-01 / 移动端适配**：实验端与入口页适配手机——新增 ≤480px 竖屏断点（单列设备信息、收紧面板与任务区、图表高度 200px）；输入框固定 16px 防 iOS 聚焦缩放；全局 `touch-action: manipulation` 防双击缩放（任务舞台仍为 `none`）；`100dvh` 回退与刘海屏安全区 padding；任务舞台禁用长按呼出菜单；窗口尺寸变化（如旋转屏幕）时中断任务以保护刺激几何一致（与退出全屏同策略）。交互仍为 Pointer Events，鼠标与触摸共用同一套代码；元素 id、任务参数与数据格式均不变。
 - **2026-12-01 / 入口页简化**：根入口页改为极简落地页（4 张可点击卡片跳转实验、报告、说明与测试，其余信息移入对应文档）；移除指标网格、徽章、打包说明与冗余页脚；与实验端视觉语言统一且保持无动画、零外部资源。
+- **2026-12-02 / PWA 离线实验 + CI + 展示页测试**：实验端新增 `manifest.json` 与 `sw.js`（cache-first、版本化缓存、仅同源资产，无定时器/eval/外链），可安装、可离线运行；自检新增 SW 约束、manifest 有效性与注册挂载 3 项（15→18）。新增 `scripts/test_showcase.py`（11 项：simulator 内嵌 JS 语法、Lissajous 路径数学、Fitts 最小二乘拟合、portfolio 静态完整性）与 CI 工作流 `.github/workflows/ci.yml`（push/PR 自动跑全部四套质量门）。页面元素 id、数据格式与任务逻辑不变。
 - **2026-12-01 / 简洁化清理**：删除全屏控制 helper 在 main.js 与 tasks.js 中的逐字重复（改为共享 `global.UI`）；删除构建缓存目录；全屏授权被拒的静默处理补充边界注释；自检增加"helper 去重"检查（14→15 项）。行为与数据格式无变化。
 - **2026-12-01 / data_version 1.5**：修复 CSV 公式注入；轨迹改为按试次批量写入；增加存储失败提示；只保存浏览器内核标签；Fitts 目标改为在可用区域内按 5°–65° 搜索，避免越界；抑制双击误采；页面切后台/退出全屏时中断任务；修复单条件 Fitts R²；补充自检脚本、KSS 引用与知识产权声明；更新历史测试记录的适用范围。
 - **2026-12-01 / 界面 v2（数据格式仍为 1.5）**：重新设计前端界面（"Obsidian Lab" 视觉方案：深空面板、仪器网格底纹、翡翠色强调系统；仍为系统字体、零外部资源、无动画过渡）；新增分析端单元测试 14 项与前端逻辑测试 11 项；全部元素 id 与交互逻辑保持不变。

@@ -571,4 +571,16 @@
   } else {
     init();
   }
+
+  // PWA：注册离线缓存（cache-first，仅同源资产）。注册结果写入 body 标记，
+  // 便于自检脚本与无头验证确认；失败只降级为在线模式，不影响实验流程。
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('sw.js').then(function () {
+      document.body.dataset.sw = 'ready';
+    }).catch(function () {
+      document.body.dataset.sw = 'unavailable';
+    });
+  } else {
+    document.body.dataset.sw = 'unsupported';
+  }
 })(window);

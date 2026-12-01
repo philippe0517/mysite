@@ -156,6 +156,7 @@ Logistic 与 RF 的 LOO AUC 分别为 0.889 与 0.882，置换 p=0.005，bootstr
 ### 4.4 测试与复现证据
 
 - 2026-12-01 复核：`python scripts/selfcheck.py` **15/15** 项通过；`python analysis/src/run_all.py` 重跑得到 Logistic AUC = 0.889、RF AUC = 0.882。
+- 2026-12-02 修订：`python scripts/selfcheck.py` **18/18** 项通过（新增 PWA/SW 约束 3 项）；新增 `scripts/test_showcase.py` **11/11** 通过；实验端新增 PWA 离线缓存（manifest + cache-first SW）与 CI 工作流。分析结论与数字无变化。
 - 合成数据两次独立生成的四张 CSV SHA-256 一致（seed=42）。
 - 历史记录：2026-11-17 的前端全链路 E2E 99/99、Phase 2/3 种子验收 27/27、数据/分析/静态/图表自检 60/60。原始 E2E 脚本与证据目录未随仓库分发，本次未重跑，不应视为本次修订的实测结果。
 - 详见 `analysis_selftest.md`、`test_summary.md`、`compliance.md`。

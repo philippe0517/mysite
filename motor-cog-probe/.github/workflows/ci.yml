@@ -1,0 +1,37 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  quality-gates:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python ${{ matrix.python-version }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r analysis/requirements.txt -r requirements-dev.txt
+
+      - name: Static self-check (15+ gates)
+        run: python scripts/selfcheck.py
+
+      - name: Analysis unit tests
+        run: python scripts/test_units.py
+
+      - name: Frontend logic tests (embedded JS engine)
+        run: python scripts/test_frontend_logic.py
+
+      - name: Showcase page tests (simulator / portfolio)
+        run: python scripts/test_showcase.py
